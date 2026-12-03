@@ -1,5 +1,21 @@
 {
   "skills": {
+    "brag": {
+      "commit": "06379432a9243c951dfcc051153be18d2d261044",
+      "computedHash": "031ed3d7176bd3808b031595bd2d5b46072375b54a23a78c02e5cdc137191c90",
+      "installMode": "copy",
+      "skillPath": "skills/brag/SKILL.md",
+      "source": "latent-spaces/brag",
+      "sourceType": "github"
+    },
+    "brag-slim": {
+      "commit": "06379432a9243c951dfcc051153be18d2d261044",
+      "computedHash": "dfdaf2ec5dd2f10efbb169350b228b58fb5cab03d2f2079e26cbbba5e0fea0e7",
+      "installMode": "copy",
+      "skillPath": "skills/brag-slim/SKILL.md",
+      "source": "latent-spaces/brag",
+      "sourceType": "github"
+    },
     "figma": {
       "commit": "eafdff53b0373a23b24af5c79ea53170d60a6114",
       "computedHash": "8b33ef0be9ae3900b94dc6ad05b592bb8be200b1ca2b70ae74b615945f4419b2",
