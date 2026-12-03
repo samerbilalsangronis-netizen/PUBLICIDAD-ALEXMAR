@@ -3,7 +3,11 @@ import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentF
 import { Video } from "@remotion/media";
 import { BODY, DISPLAY, NARANJA } from "./fonts";
 
-export const Cierre: React.FC = () => {
+export const Cierre: React.FC<{ clip?: string; linea1?: string; linea2?: string }> = ({
+  clip = "outro",
+  linea1 = "MARCA LÍDER",
+  linea2 = "EN ACCESORIOS",
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const logo = spring({ frame: frame - 6, fps, config: { damping: 12, stiffness: 120 } });
@@ -19,7 +23,7 @@ export const Cierre: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#0b0b0b" }}>
       <AbsoluteFill style={{ transform: `scale(${interpolate(frame, [0, 120], [1.05, 1.15])})` }}>
-        <Video src={staticFile("clips/outro.mp4")} muted objectFit="cover" style={{ width: "100%", height: "100%" }} />
+        <Video src={staticFile(`clips/${clip}.mp4`)} muted objectFit="cover" style={{ width: "100%", height: "100%" }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.45) 0%, rgba(0,0,0,.82) 75%)" }} />
       <AbsoluteFill style={{ alignItems: "center" }}>
@@ -39,9 +43,9 @@ export const Cierre: React.FC = () => {
               textShadow: "0 6px 30px rgba(0,0,0,.8)",
             }}
           >
-            MARCA LÍDER
+            {linea1}
             <br />
-            EN ACCESORIOS
+            {linea2}
           </div>
           <div
             style={{

@@ -10,13 +10,14 @@ export const Escena: React.FC<{
   subtitulo: string;
   zoomDesde?: number;
   zoomHasta?: number;
-}> = ({ clip, numero, titulo, subtitulo, zoomDesde = 1.0, zoomHasta = 1.08 }) => {
+  origen?: string;
+}> = ({ clip, numero, titulo, subtitulo, zoomDesde = 1.0, zoomHasta = 1.08, origen = "50% 50%" }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const zoom = interpolate(frame, [0, durationInFrames], [zoomDesde, zoomHasta]);
   return (
     <AbsoluteFill style={{ backgroundColor: "#0b0b0b" }}>
-      <AbsoluteFill style={{ transform: `scale(${zoom})` }}>
+      <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: origen }}>
         <Video src={staticFile(`clips/${clip}.mp4`)} muted objectFit="cover" style={{ width: "100%", height: "100%" }} />
       </AbsoluteFill>
       <AbsoluteFill
