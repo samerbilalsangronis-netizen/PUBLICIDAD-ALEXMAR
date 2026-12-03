@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antena ANTENEX · ALEXMAR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0e1116);--ink:light-dark(#111,#eef);--card:light-dark(#fff,#171b22);--mut:light-dark(#555,#9aa);--acc:#e6261f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+header{padding:20px max(4vw,16px) 8px}
+h1{font:800 clamp(26px,4vw,40px)/1.05 Figtree,sans-serif;margin:0 0 4px}
+header p{margin:0;color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;padding:12px max(4vw,16px) 32px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:min(78vh,680px);min-height:380px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#3a4250,#12151b)}
+#view canvas{display:block;width:100%;height:100%}
+#hint{position:absolute;left:12px;bottom:10px;color:#cfd6e0;font-size:13px}
+.views{position:absolute;top:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px}
+.views button{background:#0008;color:#fff;border:1px solid #fff3;border-radius:8px;padding:8px 12px;font:600 14px Figtree;cursor:pointer;min-height:40px}
+.views button:hover{background:#000c}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:14px;padding:16px 18px}
+.card h2{font:800 18px Figtree;margin:0 0 10px}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:14px}
+select,input[type=range]{width:100%;font:16px Figtree;min-height:40px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 4px;border-bottom:1px solid #8883}td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.q{color:var(--acc);font-weight:800}
+ul{margin:0;padding-left:18px}li{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Réplica radomo ANTENEX — marca ALEXMAR</h1>
+<p>Vista 3D de la idea. Arrastra para girar, rueda para zoom. Medidas estimadas de tus fotos (por confirmar).</p>
+</header>
+<main>
+<section id="view"><div class="views">
+<button data-v="front">Frente</button><button data-v="left">Lateral izq. (ALEXMAR)</button><button data-v="top">Arriba (ANTENEX)</button><button data-v="iso">3/4</button></div>
+<div id="hint">Cargando modelo…</div></section>
+<aside>
+<div class="card"><h2>Opciones</h2>
+<label for="ori">Texto ALEXMAR en el lateral</label>
+<select id="ori"><option value="v">Vertical (de abajo hacia arriba)</option><option value="h">Horizontal</option></select>
+<label for="tc">Color de las letras</label>
+<select id="tc"><option value="same">Negro en relieve (1 color)</option><option value="white">Blanco (AMS, 2 colores)</option><option value="silver">Plata (AMS, 2 colores)</option></select>
+<label for="rel">Relieve de letras: <span id="relv">0.6</span> mm</label>
+<input id="rel" type="range" min="0.3" max="1.2" step="0.1" value="0.6">
+</div>
+<div class="card"><h2>Medidas que usé</h2>
+<table>
+<tr><td>Diámetro del cuerpo</td><td>35 mm <span class="q">?</span></td></tr>
+<tr><td>Altura total</td><td>85 mm <span class="q">?</span></td></tr>
+<tr><td>Anillo metálico (base)</td><td>11 mm alto <span class="q">?</span></td></tr>
+<tr><td>Radio del borde superior</td><td>4 mm</td></tr>
+<tr><td>Rosca interior base (NMO)</td><td>1-1/8"-18 <span class="q">?</span></td></tr>
+</table></div>
+<div class="card"><h2>Para que salga liso en la P1S</h2>
+<ul>
+<li>Imprimir de pie, base abajo, capa 0.08–0.12 mm.</li>
+<li>Costura “Scarf seam” y alineada atrás (lado opuesto a ALEXMAR).</li>
+<li>Pared externa lenta (≈60 mm/s), 3–4 perímetros.</li>
+<li>Planchado (ironing) en la cara superior.</li>
+<li>Acabado: lija 400→800→1500 y barniz transparente para brillo como el original.</li>
+</ul></div>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const D=35,R=D/2,H=85,RING=11,F=4;          // mm
+const view=document.getElementById('view'),hint=document.getElementById('hint');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+view.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(32,1,1,2000);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.target.set(0,H/2,0);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xdde6ff,0x223,0.7));
+const k=new THREE.DirectionalLight(0xffffff,1.3);k.position.set(80,140,120);scene.add(k);
+const r2=new THREE.DirectionalLight(0xaaccff,0.7);r2.position.set(-120,60,-60);scene.add(r2);
+const r3=new THREE.DirectionalLight(0xffffff,0.5);r3.position.set(-60,40,120);scene.add(r3);
+
+const black=new THREE.MeshStandardMaterial({color:0x040405,roughness:0.22,metalness:0.1});
+const metal=new THREE.MeshStandardMaterial({color:0xd4d7dc,roughness:0.3,metalness:0.35});
+const group=new THREE.Group();scene.add(group);
+
+// anillo base + interior
+const ring=new THREE.Mesh(new THREE.CylinderGeometry(R,R,RING,128,1,true),metal);ring.position.y=RING/2;group.add(ring);
+const inner=new THREE.Mesh(new THREE.CylinderGeometry(R-2,R-2,RING,64,1,true),new THREE.MeshStandardMaterial({color:0x9aa0a8,metalness:.8,roughness:.4,side:THREE.BackSide}));inner.position.y=RING/2;group.add(inner);
+const bot=new THREE.Mesh(new THREE.RingGeometry(R-2,R,64),metal);bot.rotation.x=Math.PI/2;bot.position.y=0.01;group.add(bot);
+const ptfe=new THREE.Mesh(new THREE.CircleGeometry(R-2,64),new THREE.MeshStandardMaterial({color:0xeeeeee,roughness:.6}));ptfe.rotation.x=Math.PI/2;ptfe.position.y=4;group.add(ptfe);
+
+// filete superior (lathe)
+const pts=[];for(let i=0;i<=24;i++){const a=i/24*Math.PI/2;pts.push(new THREE.Vector2(R-F+F*Math.cos(a),H-F+F*Math.sin(a)));}
+group.add(new THREE.Mesh(new THREE.LatheGeometry(pts,160),black));
+
+let side,top;
+function chevrons(c,x,y,h,lw){c.lineWidth=lw;c.lineJoin='miter';for(const dx of [0,h*0.42]){c.beginPath();c.moveTo(x+dx+h*0.32,y-h/2);c.lineTo(x+dx,y);c.lineTo(x+dx+h*0.32,y+h/2);c.stroke();}}
+// mapa de altura: blanco = letra
+function sideCanvas(ori){
+  const pxmm=20,W=Math.round(Math.PI*D*pxmm),Hh=Math.round((H-RING-F)*pxmm);
+  const c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');
+  g.fillStyle='#000';g.fillRect(0,0,W,Hh);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+  const cx=W*0.75; // lateral izquierdo visto de frente
+  g.save();g.translate(cx,Hh/2);
+  if(ori==='v'){g.rotate(-Math.PI/2);g.font=`${11*pxmm}px "Archivo Black"`;fit(g,'ALEXMAR',(H-RING-F-10)*pxmm);}
+  else{g.font=`${9*pxmm}px "Archivo Black"`;fit(g,'ALEXMAR',D*1.45*pxmm);}
+  g.fillText('ALEXMAR',0,0);g.restore();return c;
+}
+function fit(g,t,max){let s=parseFloat(g.font);while(g.measureText(t).width>max&&s>10){s-=4;g.font=`${s}px "Archivo Black"`;}}
+function topCanvas(){
+  const S=1024,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
+  g.fillStyle='#000';g.fillRect(0,0,S,S);g.fillStyle='#fff';g.strokeStyle='#fff';
+  g.font='150px "Archivo Black"';g.textBaseline='middle';g.textAlign='left';
+  const t='ANTENEX',tw=g.measureText(t).width,ch=130,total=tw+ch*0.9;
+  const x0=S/2-total/2;g.fillText(t,x0,S/2+6);chevrons(g,x0+tw+8,S/2,ch*0.75,26);return c;
+}
+function heights(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return (u,v)=>{const x=Math.min(c.width-1,Math.max(0,Math.round(u*(c.width-1)))),y=Math.min(c.height-1,Math.max(0,Math.round((1-v)*(c.height-1))));return d[(y*c.width+x)*4]/255;};}
+function blur(c,px){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.filter=`blur(${px}px)`;g.drawImage(c,0,0);return o;}
+function colorMat(c,col){
+  if(col==='same')return black;
+  const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');
+  g.fillStyle='#0c0c0e';g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='lighter';
+  const tint=document.createElement('canvas');tint.width=c.width;tint.height=c.height;const t=tint.getContext('2d');
+  t.drawImage(c,0,0);t.globalCompositeOperation='multiply';t.fillStyle=col==='white'?'#f2f2f2':'#b9bec6';t.fillRect(0,0,c.width,c.height);
+  g.drawImage(tint,0,0);const tex=new THREE.CanvasTexture(o);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8;
+  return new THREE.MeshStandardMaterial({map:tex,roughness:0.3,metalness:col==='silver'?0.5:0.05});
+}
+function build(){
+  const ori=document.getElementById('ori').value,col=document.getElementById('tc').value,rel=+document.getElementById('rel').value;
+  document.getElementById('relv').textContent=rel.toFixed(1);
+  if(side){group.remove(side);side.geometry.dispose();}if(top){group.remove(top);top.geometry.dispose();}
+  // lateral
+  const sc=sideCanvas(ori),hs=heights(blur(sc,2)),hb=H-RING-F;
+  const sg=new THREE.CylinderGeometry(R,R,hb,720,Math.round(hb*6),true);
+  const p=sg.attributes.position,uv=sg.attributes.uv;
+  for(let i=0;i<p.count;i++){const h=hs(uv.getX(i),uv.getY(i))*rel,x=p.getX(i),z=p.getZ(i),l=Math.hypot(x,z)||1;p.setXYZ(i,x+x/l*h,p.getY(i),z+z/l*h);}
+  sg.computeVertexNormals();
+  side=new THREE.Mesh(sg,colorMat(sc,col));side.position.y=RING+hb/2;group.add(side);
+  // tapa superior
+  const tc=topCanvas(),ht=heights(blur(tc,2)),S=2*(R-F);
+  const tg=new THREE.PlaneGeometry(S,S,420,420);const tp=tg.attributes.position,tu=tg.attributes.uv;
+  for(let i=0;i<tp.count;i++){const x=tp.getX(i),y=tp.getY(i);if(Math.hypot(x,y)>R-F+0.6){const a=Math.atan2(y,x);tp.setXY(i,Math.cos(a)*(R-F),Math.sin(a)*(R-F));}tp.setZ(i,ht(tu.getX(i),tu.getY(i))*rel);}
+  tg.computeVertexNormals();tg.rotateX(-Math.PI/2);
+  top=new THREE.Mesh(tg,colorMat(tc,col));top.position.y=H;group.add(top);
+  hint.textContent='Arrastra para girar · rueda para zoom';
+}
+const V={front:[0,50,170],left:[-170,50,0],top:[0,215,1],iso:[-110,120,120]};
+function go(v){const p=V[v];cam.position.set(p[0],p[1],p[2]);ctl.target.set(0,v==='top'?H:H/2,0);ctl.update();}
+document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+['ori','tc','rel'].forEach(id=>document.getElementById(id).addEventListener('change',build));
+function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(view);size();
+go('iso');
+(function loop(){ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop);})();
+document.fonts.load('150px "Archivo Black"').then(build,build);
+}
+</script>
+</body>
+</html>
