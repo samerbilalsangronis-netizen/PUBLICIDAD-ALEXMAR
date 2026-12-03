@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adaptador portaplacas</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0e1116);--ink:light-dark(#111,#eef);--card:light-dark(#fff,#171b22);--mut:light-dark(#555,#9aa)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+header{padding:20px max(4vw,16px) 6px}h1{font:800 clamp(24px,4vw,38px)/1.1 Figtree;margin:0 0 4px}header p{margin:0;color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;padding:12px max(4vw,16px) 30px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:min(76vh,660px);min-height:380px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#4a5160,#14171d)}
+#view canvas{display:block;width:100%;height:100%}
+.views{position:absolute;top:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px}
+.views button{background:#0008;color:#fff;border:1px solid #fff3;border-radius:8px;padding:8px 12px;font:600 14px Figtree;cursor:pointer;min-height:40px}
+.card{background:var(--card);border-radius:14px;padding:16px 18px;margin-bottom:14px}.card h2{font:800 18px Figtree;margin:0 0 8px}
+label{display:block;font-weight:600;font-size:14px;margin:8px 0 2px}input[type=range]{width:100%;min-height:40px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0}.chk input{width:20px;height:20px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+ol,ul{margin:0;padding-left:20px}li{margin:4px 0}
+</style>
+</head>
+<body>
+<header><h1>Adaptador para portaplacas — idea</h1>
+<p>Dos barras que se atornillan a los huecos del carro y ofrecen correderas para cualquier portaplacas. Medidas de ejemplo.</p></header>
+<main>
+<section id="view"><div class="views"><button data-v="iso">3/4</button><button data-v="front">Frente</button><button data-v="back">Por detrás (tuercas)</button><button data-v="side">Lado</button></div></section>
+<aside>
+<div class="card"><h2>Ver</h2>
+<label for="ex">Separar piezas (vista despiezada)</label><input id="ex" type="range" min="0" max="1" step="0.01" value="1">
+<label class="chk"><input type="checkbox" id="cFrame" checked>Portaplacas</label>
+<label class="chk"><input type="checkbox" id="cPlate" checked>Placa</label>
+</div>
+<div class="card"><h2>Piezas</h2><ul>
+<li><span class="sw" style="background:#5d636d"></span>Carro: zona de la placa con sus huecos originales.</li>
+<li><span class="sw" style="background:#111"></span><b>Barras adaptadoras (impresas en ASA)</b>, arriba y abajo.</li>
+<li><span class="sw" style="background:#d9dde3"></span>Tornillos avellanados al carro y tuercas que corren dentro de la barra.</li>
+<li><span class="sw" style="background:#b8bcc4"></span>Portaplacas comercial y la placa.</li></ul></div>
+<div class="card"><h2>Cómo se monta</h2><ol>
+<li>Las barras se atornillan al carro en sus huecos originales. Las cabezas avellanadas quedan al ras.</li>
+<li>Por detrás, cada barra tiene un canal donde corre una tuerca hexagonal (M5/M6).</li>
+<li>La tuerca se desliza hasta donde caiga el hueco del portaplacas y se aprieta desde el frente.</li>
+<li>Sirve aunque los huecos del portaplacas no coincidan con los del carro.</li></ol></div>
+</aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// Medidas de ejemplo (mm)
+const PW=310,PH=150;               // placa
+const BAR_L=230,BAR_H=28;          // barra
+const CAR_HX=60, ROWS=[48,-48];    // huecos del carro (ejemplo)
+const SLOT_A=70,SLOT_B=108;        // corredera desde/hasta (desde el centro)
+const view=document.getElementById('view');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;view.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(30,1,1,5000),ctl=new THREE.OrbitControls(C,R.domElement);ctl.enableDamping=true;
+S.add(new THREE.HemisphereLight(0xeef2ff,0x30303a,0.75));
+const L1=new THREE.DirectionalLight(0xffffff,1.0);L1.position.set(300,400,600);S.add(L1);
+const L2=new THREE.DirectionalLight(0xbfd4ff,0.5);L2.position.set(-400,100,-500);S.add(L2);
+const M=(c,r=.5,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const mCar=M(0x5d636d,.35,.3),mAsa=M(0x151517,.55),mMet=M(0xd9dde3,.25,.9),mFrame=M(0xb8bcc4,.2,.85),mPlate=M(0xf4f4f0,.5),mHole=M(0x0a0a0a,1);
+
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+function circ(x,y,r){const p=new THREE.Path();p.absarc(x,y,r,0,Math.PI*2,true);return p;}
+function slot(x1,x2,y,w){const p=new THREE.Path(),r=w/2;p.moveTo(x1,y-r);p.lineTo(x2,y-r);p.absarc(x2,y,r,-Math.PI/2,Math.PI/2,false);p.lineTo(x1,y+r);p.absarc(x1,y,r,Math.PI/2,Math.PI*1.5,false);return p;}
+const ext=(s,d)=>new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:24});
+
+// carro
+const car=new THREE.Group();S.add(car);
+const panel=rr(520,300,40);panel.holes.push(rr(PW+20,PH+20,14));
+const pm=new THREE.Mesh(ext(panel,30),mCar);pm.position.z=-30;car.add(pm);
+const rec=rr(PW+20,PH+20,14);ROWS.forEach(y=>[-CAR_HX,CAR_HX].forEach(x=>rec.holes.push(circ(x,y,4))));
+const rm=new THREE.Mesh(ext(rec,4),mCar);rm.position.z=-30;car.add(rm);
+ROWS.forEach(y=>[-CAR_HX,CAR_HX].forEach(x=>{const h=new THREE.Mesh(new THREE.CylinderGeometry(4,4,1,24),mHole);h.rotation.x=Math.PI/2;h.position.set(x,y,-25.4);car.add(h);}));
+
+// barras (capa frontal con ranura estrecha + capa trasera con canal ancho para tuerca)
+function bar(){const g=new THREE.Group();
+  const f=rr(BAR_L,BAR_H,6),b=rr(BAR_L,BAR_H,6);
+  [-1,1].forEach(sg=>{f.holes.push(circ(sg*CAR_HX,0,3.2));b.holes.push(circ(sg*CAR_HX,0,3.2));
+    const a=sg<0?-SLOT_B:SLOT_A,c=sg<0?-SLOT_A:SLOT_B;f.holes.push(slot(a,c,0,6.4));b.holes.push(slot(a-2,c+2,0,10.5));});
+  const front=new THREE.Mesh(ext(f,4),mAsa);front.position.z=4;g.add(front);
+  const back=new THREE.Mesh(ext(b,4.5),mAsa);g.add(back);
+  // avellanado (cono visual)
+  [-1,1].forEach(sg=>{const k=new THREE.Mesh(new THREE.CylinderGeometry(6.2,3.2,3,32,1,true),M(0x0b0b0c,.7));k.rotation.x=-Math.PI/2;k.position.set(sg*CAR_HX,0,6.6);g.add(k);});
+  return g;}
+const bars=ROWS.map(y=>{const b=bar();b.position.y=y;S.add(b);return b;});
+// tornillos al carro
+const screws=[],nuts=[],fscrews=[];
+ROWS.forEach(y=>[-CAR_HX,CAR_HX].forEach(x=>{const g=new THREE.Group();
+  const head=new THREE.Mesh(new THREE.CylinderGeometry(6,3,3,32),mMet);head.rotation.x=-Math.PI/2;head.position.z=1.5;g.add(head);
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,22,16),mMet);sh.rotation.x=Math.PI/2;sh.position.z=-11;g.add(sh);
+  g.userData={x,y};S.add(g);screws.push(g);}));
+// tuercas en el canal + tornillos del portaplacas (posición distinta a los del carro)
+const FX=[-88,88];
+ROWS.forEach(y=>FX.forEach(x=>{const n=new THREE.Mesh(new THREE.CylinderGeometry(5,5,4,6),mMet);n.rotation.x=Math.PI/2;n.rotation.y=Math.PI/6;n.userData={x,y};S.add(n);nuts.push(n);
+  const g=new THREE.Group();const hd=new THREE.Mesh(new THREE.CylinderGeometry(5,5,3,24),mMet);hd.rotation.x=Math.PI/2;hd.position.z=1.5;g.add(hd);
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,16,16),mMet);sh.rotation.x=Math.PI/2;sh.position.z=-8;g.add(sh);g.userData={x,y};S.add(g);fscrews.push(g);}));
+// portaplacas
+const fr=rr(PW+26,PH+26,12);fr.holes.push(rr(PW-14,PH-14,6));FX.forEach(x=>ROWS.forEach(y=>fr.holes.push(circ(x,y,3))));
+const frame=new THREE.Mesh(ext(fr,5),mFrame);S.add(frame);
+const back=rr(PW+26,PH+26,12);const frameBack=new THREE.Mesh(ext(back,1.5),M(0x2a2c30,.6));S.add(frameBack);
+// placa con texto
+const cv=document.createElement('canvas');cv.width=1240;cv.height=600;const g2=cv.getContext('2d');
+g2.fillStyle='#f4f4f0';g2.fillRect(0,0,1240,600);g2.fillStyle='#1d3d8f';g2.fillRect(0,0,1240,90);g2.fillStyle='#fff';g2.font='bold 56px Figtree,Arial';g2.textAlign='center';g2.fillText('PLACA',620,66);
+g2.fillStyle='#111';g2.font='bold 260px Arial';g2.fillText('AB123CD',620,410);
+const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+const plate=new THREE.Mesh(new THREE.BoxGeometry(PW,PH,1.2),[mPlate,mPlate,mPlate,mPlate,new THREE.MeshStandardMaterial({map:tex,roughness:.5}),mPlate]);S.add(plate);
+
+function layout(){const e=+document.getElementById('ex').value,d=k=>k*e;
+  bars.forEach(b=>b.position.z=-25+d(60));
+  screws.forEach(s=>s.position.set(s.userData.x,s.userData.y,-25+8.5+d(60)+d(70)));
+  nuts.forEach(n=>n.position.set(n.userData.x,n.userData.y,-25+2.2+d(60)));
+  frameBack.position.z=-25+8.5+d(60)+d(150);frame.position.z=frameBack.position.z+1.5;
+  plate.position.z=frame.position.z+1+d(70);
+  fscrews.forEach(s=>s.position.set(s.userData.x,s.userData.y,frame.position.z+5+d(150)));
+  const sf=document.getElementById('cFrame').checked,sp=document.getElementById('cPlate').checked;
+  frame.visible=frameBack.visible=sf;fscrews.forEach(s=>s.visible=sf);plate.visible=sp;}
+['ex','cFrame','cPlate'].forEach(id=>document.getElementById(id).addEventListener('input',layout));
+const V={iso:[-820,300,560],front:[0,0,820],back:[-260,90,-520],side:[760,120,120]};
+function go(v){C.position.set(...V[v]);ctl.target.set(0,0,v==='back'?-10:40);ctl.update();
+  if(v==='back'){document.getElementById('cFrame').checked=false;document.getElementById('cPlate').checked=false;pm.visible=rm.visible=false;}else{pm.visible=rm.visible=true;}layout();}
+document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(view);size();go('iso');
+(function loop(){ctl.update();R.render(S,C);requestAnimationFrame(loop);})();
+}
+</script>
+</body>
+</html>
