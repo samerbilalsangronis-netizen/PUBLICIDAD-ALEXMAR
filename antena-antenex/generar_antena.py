@@ -1,7 +1,7 @@
 """Genera el STL del radomo ANTENEX / ALEXMAR para imprimir (Bambu Lab P1S).
 
 Unidades en mm. Eje Z hacia arriba, base (rosca) en Z=0. Frente = -Y, lateral izquierdo = -X.
-Uso:  python3 generar_antena.py   -> antena_antenex_alexmar.stl
+Uso:  python3 generar_antena.py   -> antena_version_angosta_antenex.stl
 """
 import math, os
 import numpy as np
@@ -160,7 +160,7 @@ pieza = pieza + lat
 # ---------------- Exportar ----------------
 m = pieza.to_mesh()
 out = trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts, process=True)
-dest = os.path.join(HERE, "antena_antenex_alexmar.stl")
+dest = os.path.join(HERE, "antena_version_angosta_antenex.stl")
 out.export(dest)
 print("STL:", dest)
 print("estanco:", out.is_watertight, " volumen cm3: %.1f" % (out.volume / 1000), " caja:", np.round(out.extents, 2),
