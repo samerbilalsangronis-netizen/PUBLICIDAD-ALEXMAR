@@ -1,0 +1,8 @@
+node_modules/
+.hyperframes/
+produccion/assets/clips-original/
+produccion/brag-output/work/
+produccion/video-remotion/out/
+produccion/video-remotion/build/
+produccion/assets/clips/
+produccion/brag-output/brag.mp4
