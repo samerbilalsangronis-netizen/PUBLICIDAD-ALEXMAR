@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barras universales portaplacas</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0e1116);--ink:light-dark(#111,#eef);--card:light-dark(#fff,#171b22);--mut:light-dark(#555,#9aa)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+header{padding:20px max(4vw,16px) 6px}h1{font:800 clamp(24px,4vw,38px)/1.1 Figtree;margin:0 0 4px}header p{margin:0;color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;padding:12px max(4vw,16px) 30px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:min(76vh,660px);min-height:380px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#4a5160,#14171d)}
+#view canvas{display:block;width:100%;height:100%}
+.bar{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px}
+.bar button{background:#0008;color:#fff;border:1px solid #fff3;border-radius:8px;padding:8px 12px;font:600 14px Figtree;cursor:pointer;min-height:40px}
+.bar button.on{background:#e6261f;border-color:#e6261f}
+#step{position:absolute;left:12px;right:12px;bottom:12px;color:#fff;background:#000a;border-radius:10px;padding:10px 14px;font-size:15px}
+.card{background:var(--card);border-radius:14px;padding:16px 18px;margin-bottom:14px}.card h2{font:800 18px Figtree;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;border-bottom:1px solid #8883;vertical-align:top}td:first-child{white-space:nowrap;font-weight:800}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+</style>
+</head>
+<body>
+<header><h1>Barras universales para portaplacas</h1>
+<p>Dos barras iguales (el mismo STL dos veces), impresas juntas en una sola tanda. Medidas de ejemplo.</p></header>
+<main>
+<section id="view">
+<div class="bar"><button data-m="piezas">Piezas sueltas</button><button data-m="1">1 · Las barras</button><button data-m="2">Paso 1 · Tuercas</button><button data-m="3">Paso 2 · Al carro</button><button data-m="4">Paso 3 · Portaplacas</button><button data-m="atras">Por detrás</button></div>
+<div id="step"></div>
+</section>
+<aside>
+<div class="card"><h2>Correderas (colores en la pieza)</h2><ul>
+<li><span class="sw" style="background:#2f80ff"></span><b>Azules: para el carro.</b> Pasantes y avellanadas, la cabeza del tornillo queda al ras.</li>
+<li><span class="sw" style="background:#ffc21a"></span><b>Amarillas: para el portaplacas.</b> Por detrás tienen un canal donde la tuerca corre sin girar.</li>
+</ul></div>
+<div class="card"><h2>Lo que pones tú (ferretería)</h2>
+<table>
+<tr><td>4×</td><td>Tornillo cabeza plana avellanada M6 para el carro (o el que use el carro, de cabeza plana).</td></tr>
+<tr><td>4×</td><td>Tuerca hexagonal M6, mejor con nylon (autofrenante) contra la vibración.</td></tr>
+<tr><td>4×</td><td>Tornillo M6 × 12 mm para el portaplacas.</td></tr>
+
+</table>
+<p style="margin:10px 0 0;color:var(--mut);font-size:14px">No lleva ruedas ni piezas móviles: la tuerca misma es la que corre por el canal.</p></div>
+<div class="card"><h2>Impresión (estimado)</h2>
+<table>
+<tr><td>Piezas</td><td>2 barras iguales de 240 × 36 × 9.5 mm, las dos en la misma cama.</td></tr>
+<tr><td>Tiempo</td><td>≈ 2–2.5 h las dos juntas (capa 0.20 mm).</td></tr>
+<tr><td>Material</td><td>≈ 30–35 g por barra · ≈ 65 g en total.</td></tr>
+</table></div>
+</aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const PW=310,PH=150,AW=304,AH=144,TF=3,TB=6.5;           // placa, adaptador, espesores capa frontal/trasera
+const CAR=[[-80,63],[80,63],[-80,-45],[80,-45]];          // huecos de ejemplo del carro
+const FRM=[[-89,45],[89,45],[-89,-63],[89,-63]];          // portaplacas estándar 178 × 120
+const view=document.getElementById('view'),stepEl=document.getElementById('step');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;view.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(30,1,1,5000),ctl=new THREE.OrbitControls(C,R.domElement);ctl.enableDamping=true;
+S.add(new THREE.HemisphereLight(0xeef2ff,0x30303a,0.8));
+const L1=new THREE.DirectionalLight(0xffffff,1.0);L1.position.set(300,400,600);S.add(L1);
+const L2=new THREE.DirectionalLight(0xbfd4ff,0.6);L2.position.set(-400,100,-500);S.add(L2);
+const M=(c,r=.5,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const mCar=M(0x5d636d,.35,.3),mAsa=M(0x1a1a1d,.6),mMet=M(0xd9dde3,.25,.9),mFrame=M(0xb8bcc4,.2,.85),mPlate=M(0xf4f4f0,.5),mBlue=M(0x2f80ff,.6),mOr=M(0xffc21a,.6),mBed=M(0x2b2f36,.8);
+
+const ext=(s,d)=>new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:20});
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+function circ(x,y,r){const p=new THREE.Path();p.absarc(x,y,r,0,Math.PI*2,true);return p;}
+function slotP(x1,y1,x2,y2,w){const a=Math.atan2(y2-y1,x2-x1),r=w/2,p=new THREE.Path();
+  p.absarc(x2,y2,r,a-Math.PI/2,a+Math.PI/2,false);p.absarc(x1,y1,r,a+Math.PI/2,a+Math.PI*1.5,false);p.closePath();return p;}
+// barra universal: pista de arriba (azul) para el carro, pista de abajo (amarilla) para el portaplacas
+const BL=240,BH=36,YC=9,YF=-9;
+function slots(){const o=[];[-1,1].forEach(sg=>{o.push({t:'car',a:[sg*45,YC],b:[sg*112,YC]});o.push({t:'frm',a:[sg*50,YF],b:[sg*112,YF]});});return o;}
+function bar(){
+  const g=new THREE.Group();
+  const mk=(layer)=>{const sh=rr(BL,BH,6);
+    slots().forEach(s=>{const w=s.t==='car'?(layer==='f'?12.5:6.5):(layer==='f'?6.5:10.4);sh.holes.push(slotP(s.a[0],s.a[1],s.b[0],s.b[1],w));});return sh;};
+  const back=new THREE.Mesh(ext(mk('b'),TB),mAsa);g.add(back);
+  const front=new THREE.Mesh(ext(mk('f'),TF),mAsa);front.position.z=TB;g.add(front);
+  slots().forEach(s=>{const w=s.t==='car'?6.5:10.4,p=slotP(s.a[0],s.a[1],s.b[0],s.b[1],w);
+    const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(p.getPoints(16))),s.t==='car'?mBlue:mOr);
+    m.position.z=s.t==='car'?TB-0.05:TB+0.05;m.material.side=THREE.DoubleSide;g.add(m);});
+  return g;}
+
+// carro
+const car=new THREE.Group();S.add(car);
+const panel=rr(560,320,40);panel.holes.push(rr(PW+20,PH+20,14));
+const pm=new THREE.Mesh(ext(panel,30),mCar);pm.position.z=-34;car.add(pm);
+const rec=rr(PW+20,PH+20,14);CAR.forEach(([x,y])=>rec.holes.push(circ(x,y,4)));
+const rm=new THREE.Mesh(ext(rec,4),mCar);rm.position.z=-34;car.add(rm);
+
+const BY=[54,-54];const halves=BY.map((y,i)=>{const h=bar();h.userData.i=i;S.add(h);return h;});
+const bed=new THREE.Mesh(new THREE.BoxGeometry(256,256,2),mBed);S.add(bed);
+const bed2=bed.clone();bed2.visible=false;
+
+function screwCSK(){const g=new THREE.Group();const h=new THREE.Mesh(new THREE.CylinderGeometry(6,3,3,32),mMet);h.rotation.x=-Math.PI/2;h.position.z=-1.5;g.add(h);
+  const s=new THREE.Mesh(new THREE.CylinderGeometry(2.9,2.9,20,16),mMet);s.rotation.x=Math.PI/2;s.position.z=-13;g.add(s);return g;}
+function screwPan(){const g=new THREE.Group();const h=new THREE.Mesh(new THREE.CylinderGeometry(5,5,3.5,24),mMet);h.rotation.x=Math.PI/2;h.position.z=1.75;g.add(h);
+  const s=new THREE.Mesh(new THREE.CylinderGeometry(2.9,2.9,12,16),mMet);s.rotation.x=Math.PI/2;s.position.z=-6;g.add(s);return g;}
+function nut(){const n=new THREE.Mesh(new THREE.CylinderGeometry(5.6,5.6,6,6),mMet);n.rotation.x=Math.PI/2;n.rotation.y=Math.PI/6;return n;}
+const cs=CAR.map(()=>{const s=screwCSK();S.add(s);return s;});
+const ns=FRM.map(()=>{const n=nut();S.add(n);return n;});
+const fs=FRM.map(()=>{const s=screwPan();S.add(s);return s;});
+const glue=new THREE.Mesh(new THREE.CylinderGeometry(9,9,45,24),M(0xd8322a,.5));S.add(glue);
+// portaplacas y placa
+const fr=rr(PW+26,PH+26,12);fr.holes.push(rr(PW-14,PH-14,6));const frame=new THREE.Mesh(ext(fr,5),mFrame);S.add(frame);
+const cv=document.createElement('canvas');cv.width=1240;cv.height=600;const g2=cv.getContext('2d');
+g2.fillStyle='#f4f4f0';g2.fillRect(0,0,1240,600);g2.fillStyle='#1d3d8f';g2.fillRect(0,0,1240,90);g2.fillStyle='#fff';g2.font='bold 56px Arial';g2.textAlign='center';g2.fillText('PLACA',620,66);g2.fillStyle='#111';g2.font='bold 260px Arial';g2.fillText('AB123CD',620,410);
+const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+const plate=new THREE.Mesh(new THREE.BoxGeometry(PW,PH,1.2),[mPlate,mPlate,mPlate,mPlate,new THREE.MeshStandardMaterial({map:tex,roughness:.5}),mPlate]);S.add(plate);
+
+const TXT={
+ piezas:'Lo que sale de la Bambu: 2 barras iguales, impresas juntas en una sola cama (≈ 2–2.5 h). Abajo, la ferretería que pones tú: 4 tornillos avellanados, 4 tuercas y 4 tornillos M6.',
+ 1:'Cada barra tiene dos pistas: la azul (arriba) va al carro y la amarilla (abajo) recibe el portaplacas. Las barras van sueltas, así que la altura se ajusta sola, y si hace falta se voltean.',
+ 2:'Paso 1 · Por detrás, mete las tuercas en los canales amarillos. Corren sin girar.',
+ 3:'Paso 2 · Atornilla cada barra al carro por la pista azul, en los huecos originales. Si el portaplacas necesita quedar más arriba o más abajo, la barra se voltea.',
+ 4:'Paso 3 · Presenta portaplacas y placa, enrosca los M6 en las tuercas, desliza hasta que alineen y aprieta.',
+ atras:'Vista trasera: canales amarillos para las tuercas del portaplacas y correderas azules pasantes para el carro.'};
+const show=(o,v)=>{(Array.isArray(o)?o:[o]).forEach(x=>x.visible=v);};
+function setMode(m){
+  document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));stepEl.textContent=TXT[m];
+  const st=m==='piezas'?0:m==='atras'?2:+m;
+  show([bed],m==='piezas');show(glue,false);show(car,st>=3||m==='atras'?st>=3:false);
+  show(cs,m==='piezas'||st>=3);show(ns,m==='piezas'||st>=2);show([frame,plate],st>=4);show(fs,m==='piezas'||st>=4);
+  bed2.visible=false;
+  if(m==='piezas'){
+    halves.forEach((h,i)=>{h.position.set(0,60+(i?-28:28),0);h.rotation.set(0,0,0);});
+    bed.position.set(0,60,-1.2);
+    cs.forEach((s,i)=>{s.position.set(-150+i*28,-140,10);});ns.forEach((n,i)=>n.position.set(-20+i*22,-140,4));
+    fs.forEach((s,i)=>s.position.set(80+i*24,-140,6));glue.visible=false;
+    C.position.set(0,-200,900);ctl.target.set(0,-20,0);
+  }else{
+    halves.forEach((h,i)=>{h.rotation.set(0,0,0);h.position.set(0,0,0);});
+    // barra de arriba normal (azul arriba), barra de abajo volteada (azul abajo) para mostrar que se puede invertir
+    halves[0].position.set(0,BY[0],st===2?0:0);halves[1].rotation.z=0;halves[1].position.set(0,BY[1],0);
+    if(st===1){halves[1].rotation.z=0;}
+    CAR.forEach(([x,y],i)=>cs[i].position.set(x,y,TB+TF+(st===3?60:0)));
+    FRM.forEach(([x,y],i)=>ns[i].position.set(x,y,(st===2?-60:3.1)));
+    frame.position.z=TB+TF+(st===4?40:0)+0.2;plate.position.z=frame.position.z+5.5+(st===4?40:0);
+    FRM.forEach(([x,y],i)=>fs[i].position.set(x,y,plate.position.z+0.6+(st===4?60:0)));
+    if(m==='atras'||st===2){C.position.set(-330,110,-520);ctl.target.set(0,0,0);}
+    else if(st===1){C.position.set(-200,160,520);ctl.target.set(0,0,0);}
+    else{C.position.set(-640,260,560);ctl.target.set(0,0,10);}
+  }
+  ctl.update();}
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(view);size();setMode('piezas');
+(function loop(){ctl.update();R.render(S,C);requestAnimationFrame(loop);})();
+}
+</script>
+</body>
+</html>
