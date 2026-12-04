@@ -4,6 +4,7 @@ import { DURACION_TOTAL, VideoAlexmar } from "./VideoAlexmar";
 import { DURACION_MERU, MeruComercial } from "./MeruComercial";
 import { DURACION_NPR, NprComercial } from "./NprComercial";
 import { DURACION_PL, PuebloLlanoComercial } from "./PuebloLlanoComercial";
+import { DURACION_ANDES, RutaAndesComercial } from "./RutaAndesComercial";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -12,6 +13,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="MeruComercial" component={MeruComercial} durationInFrames={DURACION_MERU} fps={30} width={1080} height={1920} />
       <Composition id="NprComercial" component={NprComercial} durationInFrames={DURACION_NPR} fps={30} width={1080} height={1920} />
       <Composition id="PuebloLlanoComercial" component={PuebloLlanoComercial} durationInFrames={DURACION_PL} fps={30} width={1080} height={1920} />
+      <Composition id="RutaAndesComercial" component={RutaAndesComercial} durationInFrames={DURACION_ANDES} fps={30} width={1080} height={1920} />
     </>
   );
 };
