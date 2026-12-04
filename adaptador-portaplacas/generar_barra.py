@@ -14,11 +14,11 @@ from manifold3d import CrossSection, JoinType
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-L, H, T = 240.0, 36.0, 10.0        # largo, alto, espesor
+L, H, T = 302.0, 36.0, 10.0        # largo, alto, espesor (va en diagonal en la cama de 256)
 R_ESQ = 5.0                        # radio de esquinas
 Y_CAR, Y_PP = 9.0, -9.0            # centros de las pistas
 # Pista CARRO (cada lado independiente)
-CAR_X = (40.0, 110.0)              # desde/hasta el centro -> huecos del carro entre 8 y 22 cm
+CAR_X = (70.0, 140.0)              # desde/hasta el centro -> huecos del carro entre 14 y 28 cm
 SLOT_W = 6.6                       # paso del tornillo (M6 / 12-24)
 CB_W, CB_D = 10.6, 3.6             # rebaje para la cabeza Ø9.3
 # Pista PORTAPLACAS
@@ -50,6 +50,10 @@ for sg in (-1, 1):
     # canal de tuerca (lados rectos para que la tuerca no gire), abierto por detrás
     canal = CrossSection.square((b - a + NUT_W * 1.2, NUT_W), center=True).translate(((a + b) / 2, Y_PP))
     barra -= prism(canal, -1, NUT_D)
+
+# ventana central para ahorrar material y tiempo
+VENT = (55.0, 7.0)                 # medio largo, medio alto
+barra -= prism(stadium(-VENT[0], VENT[0], 0, 2 * VENT[1]), -1, T + 1)
 
 m = barra.to_mesh()
 tm = trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts, process=True)
