@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Animación barra portaplacas</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#111}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#4c5463,#15181e)}
+#stage canvas{display:block}
+#cap{position:absolute;left:0;right:0;bottom:34px;text-align:center;font:800 40px/1.15 Figtree,sans-serif;color:#fff;text-shadow:0 2px 12px #000}
+#sub{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:600 22px Figtree,sans-serif;color:#d6dbe3;text-shadow:0 2px 8px #000;height:28px}
+#tag{position:absolute;top:22px;left:28px;font:800 26px Figtree;color:#fff;background:#e6261f;padding:6px 14px;border-radius:8px}
+.lab{position:absolute;font:800 22px Figtree;color:#111;padding:4px 10px;border-radius:6px;transform:translate(-50%,-50%);white-space:nowrap;opacity:0}
+</style></head><body>
+<div id="stage"><div id="tag">ALEXMAR</div><div id="cap"></div><div id="sub"></div>
+<div class="lab" id="lb" style="background:#5aa2ff">Al carro</div><div class="lab" id="ly" style="background:#ffc21a">Al portaplacas</div>
+<div class="lab" id="lx" style="background:#e6261f;color:#fff">Hueco del carro</div><div class="lab" id="lr" style="background:#fff">Ranura del portaplacas</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const W=1280,H=720,TB=6.5,TF=3.5;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.outputEncoding=THREE.sRGBEncoding;
+document.getElementById('stage').prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(30,W/H,1,5000);
+S.add(new THREE.HemisphereLight(0xeef2ff,0x30303a,0.85));
+const L1=new THREE.DirectionalLight(0xffffff,1.0);L1.position.set(300,400,600);S.add(L1);
+const L2=new THREE.DirectionalLight(0xbfd4ff,0.6);L2.position.set(-400,100,-500);S.add(L2);
+const M=(c,r=.5,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,side:THREE.DoubleSide});
+const mCar=M(0x8e959f,.35,.3),mAsa=M(0x1d1d21,.6),mMet=M(0xd9dde3,.25,.9),mFrame=new THREE.MeshStandardMaterial({color:0x1b1c1f,roughness:.45,transparent:true,side:THREE.DoubleSide}),mPlate=M(0xf4f4f0,.5),mBlue=M(0x5aa2ff,.6),mYel=M(0xffc21a,.6),mRed=M(0xe6261f,.5);
+const ext=(s,d)=>new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:20});
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+function circ(x,y,r){const p=new THREE.Path();p.absarc(x,y,r,0,Math.PI*2,true);return p;}
+function slotP(x1,y1,x2,y2,w){const a=Math.atan2(y2-y1,x2-x1),r=w/2,p=new THREE.Path();p.absarc(x2,y2,r,a-Math.PI/2,a+Math.PI/2,false);p.absarc(x1,y1,r,a+Math.PI/2,a+Math.PI*1.5,false);p.closePath();return p;}
+
+// ---------- datos ----------
+const BL=240,BH=36,YC=9,YF=-9;
+const BAR_Y=[79,-61];                       // centros de las barras -> pista amarilla en ±70 (placa: 140 entre filas)
+const CARH=[[-70,88],[105,88],[-60,-52],[100,-52]];   // huecos del carro (corridos, no simétricos)
+const PPH=[[-98,70],[98,70],[-98,-70],[98,-70]];        // huecos portaplacas/placa (19.6 × 14)
+// ---------- carro ----------
+const car=new THREE.Group();S.add(car);
+const panel=rr(600,340,40);panel.holes.push(rr(330,190,14));
+const pm=new THREE.Mesh(ext(panel,30),mCar);pm.position.z=-34;car.add(pm);
+const rec=rr(330,190,14);CARH.forEach(([x,y])=>rec.holes.push(circ(x,y,4)));
+const rm=new THREE.Mesh(ext(rec,4),mCar);rm.position.z=-34;car.add(rm);
+const holeMarks=CARH.map(([x,y])=>{const m=new THREE.Mesh(new THREE.RingGeometry(5,8,32),mRed);m.position.set(x,y,-29.5);car.add(m);return m;});
+// ---------- barra ----------
+function bar(){const g=new THREE.Group();
+  const sl=[];[-1,1].forEach(sg=>{sl.push({t:'c',a:[sg*40,YC],b:[sg*110,YC]});sl.push({t:'f',a:[sg*84,YF],b:[sg*108,YF]});});
+  const mk=l=>{const sh=rr(BL,BH,5);sl.forEach(s=>{const w=s.t==='c'?(l==='f'?10.6:6.6):(l==='f'?6.6:10.3);sh.holes.push(slotP(s.a[0],s.a[1],s.b[0],s.b[1],w));});return sh;};
+  const b=new THREE.Mesh(ext(mk('b'),TB),mAsa);g.add(b);const f=new THREE.Mesh(ext(mk('f'),TF),mAsa);f.position.z=TB;g.add(f);
+  sl.forEach(s=>{const w=s.t==='c'?6.6:10.3,p=slotP(s.a[0],s.a[1],s.b[0],s.b[1],w);
+    const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(p.getPoints(16))),s.t==='c'?mBlue:mYel);m.position.z=s.t==='c'?TB-0.05:TB+0.05;g.add(m);});
+  return g;}
+const bars=BAR_Y.map(()=>{const b=bar();S.add(b);return b;});
+// ---------- tornillería ----------
+function screwPan(len){const g=new THREE.Group();const h=new THREE.Mesh(new THREE.SphereGeometry(4.65,24,12,0,Math.PI*2,0,Math.PI/2),mMet);h.rotation.x=Math.PI/2;h.scale.y=0.7;g.add(h);
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(4.65,4.65,0.6,24),mMet);c.rotation.x=Math.PI/2;g.add(c);
+  const s=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,len,16),mMet);s.rotation.x=Math.PI/2;s.position.z=-len/2;g.add(s);return g;}
+const nut=()=>{const n=new THREE.Mesh(new THREE.CylinderGeometry(5.7,5.7,5,6),mMet);n.rotation.x=Math.PI/2;n.rotation.y=Math.PI/6;return n;};
+const carScrews=CARH.map(()=>{const s=screwPan(19.4);S.add(s);return s;});
+const nuts=PPH.map(()=>{const n=nut();S.add(n);return n;});
+const ppScrews=PPH.map(()=>{const s=screwPan(12);S.add(s);return s;});
+// ---------- portaplacas + placa ----------
+const pp=new THREE.Group();S.add(pp);
+const fr=rr(345,180,12);fr.holes.push(rr(305,140,6));
+[-1,1].forEach(sx=>[-1,1].forEach(sy=>fr.holes.push(slotP(sx*92,sy*70+0,sx*112,sy*70,7))));
+// el contorno interior corta las ranuras: dejamos el marco con bandas arriba/abajo más anchas
+const fr2=rr(345,200,12);fr2.holes.push(rr(300,118,6));[-1,1].forEach(sx=>[-1,1].forEach(sy=>fr2.holes.push(slotP(sx*90,sy*70,sx*114,sy*70,7))));
+const frame=new THREE.Mesh(ext(fr2,4),mFrame);pp.add(frame);
+const cv=document.createElement('canvas');cv.width=1240;cv.height=600;const g2=cv.getContext('2d');
+g2.fillStyle='#f4f4f0';g2.fillRect(0,0,1240,600);g2.fillStyle='#ffd400';g2.fillRect(0,0,1240,200);g2.fillStyle='#1d5bd6';g2.fillRect(0,200,1240,200);g2.fillStyle='#d62020';g2.fillRect(0,400,1240,200);
+g2.globalAlpha=.85;g2.fillStyle='#fff';g2.fillRect(0,130,1240,340);g2.globalAlpha=1;g2.fillStyle='#14306e';g2.font='bold 250px Arial';g2.textAlign='center';g2.fillText('AB123CD',620,390);
+const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+const mTex=new THREE.MeshStandardMaterial({map:tex,roughness:.5,transparent:true});mPlate.transparent=true;const plate=new THREE.Mesh(new THREE.BoxGeometry(305,150,1.2),[mPlate,mPlate,mPlate,mPlate,mTex,mPlate]);plate.position.z=-1.5;pp.add(plate);
+// ---------- utilidades de tiempo ----------
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const seg=(t,a,b)=>ease(cl((t-a)/(b-a)));const lerp=(a,b,k)=>a+(b-a)*k;
+const cap=document.getElementById('cap'),sub=document.getElementById('sub');
+const labs={b:document.getElementById('lb'),y:document.getElementById('ly'),x:document.getElementById('lx'),r:document.getElementById('lr')};
+function place(el,v3,op){const p=v3.clone().project(C);el.style.left=((p.x+1)/2*W)+'px';el.style.top=((1-p.y)/2*H)+'px';el.style.opacity=op;}
+const SCENES=[[0,5.5,'El problema','Los huecos del carro no caen en las ranuras del portaplacas'],
+ [5.5,11,'La solución: 2 barras adaptadoras','Arriba van al carro · abajo reciben el portaplacas'],
+ [11,15.5,'Por detrás: las tuercas','Corren por el canal y no giran'],
+ [15.5,22.5,'Paso 1 · Barras al carro','Cada lado se ajusta por su cuenta'],
+ [22.5,29,'Paso 2 · Portaplacas a las barras','Las tuercas se deslizan hasta alinear'],
+ [29,34,'¡Listo!','Portaplacas centrado aunque el carro no coincida']];
+function camAt(p,t){C.position.set(...p);C.lookAt(...t);C.updateMatrixWorld();}
+window.render=function(t){
+  const sc=SCENES.find(s=>t>=s[0]&&t<s[1])||SCENES[SCENES.length-1];cap.textContent=sc[2];sub.textContent=sc[3];
+  // visibilidad por defecto
+  holeMarks.forEach(m=>m.visible=t<15.5);
+  // --- portaplacas ---
+  let ppz;
+  if(t<5.5){ppz=lerp(260,70,seg(t,0.5,2.6));pp.visible=true;}
+  else if(t<22.5){ppz=600;pp.visible=false;}
+  else{ppz=lerp(220,TB+TF+0.6,seg(t,23,25.5));pp.visible=true;}
+  pp.position.set(0,0,ppz);const op=t<5.5?lerp(1,0.45,seg(t,2.6,3.4)):1;mFrame.opacity=op;mTex.opacity=op;mPlate.opacity=op;
+  car.visible=!(t>=11&&t<15.5);
+  // en la escena 1 el portaplacas se acerca sin barras
+  // --- barras ---
+  bars.forEach((b,i)=>{b.visible=t>=5.5;b.rotation.set(0,0,0);
+    if(t<11){const k=seg(t,5.5,7);b.position.set(0,BAR_Y[i]+(i?-40:40)*(1-k),180-100*k);}
+    else if(t<15.5){b.position.set(0,BAR_Y[i]+(i?-20:20),80);}
+    else{b.position.set(0,BAR_Y[i],lerp(80,0,seg(t,15.8,17.8)));}
+  });
+  // --- tuercas ---
+  nuts.forEach((n,i)=>{const [x,y]=PPH[i],bi=y>0?0:1;const by=bars[bi].position.y,bz=bars[bi].position.z;
+    n.visible=t>=11.6;let nx;
+    if(t<15.5){const kin=seg(t,11.6+i*0.25,12.8+i*0.25);const slide=Math.sin(cl((t-13.2)/2.2)*Math.PI);nx=x+(x>0?-10:10)*slide;
+      n.position.set(nx,by-9,bz-40*(1-kin)+2.6);}
+    else if(t<22.5){n.position.set(x+(x>0?-8:8),by-9,bz+2.6);}
+    else{const k=seg(t,25.5,27);n.position.set(x+(x>0?-8:8)*(1-k),by-9,bz+2.6);}
+  });
+  // --- tornillos del carro ---
+  carScrews.forEach((s,i)=>{const [x,y]=CARH[i];s.visible=t>=18;const k=seg(t,18+i*0.5,19.4+i*0.5);s.position.set(x,y,TB+TF-3.6+0.1+60*(1-k));s.rotation.z=k*6;});
+  // --- tornillos portaplacas ---
+  ppScrews.forEach((s,i)=>{const [x,y]=PPH[i];s.visible=t>=26;const k=seg(t,26+i*0.4,27.4+i*0.4);s.position.set(x,y,TB+TF+0.6+4+60*(1-k));});
+  // --- cámara ---
+  if(t<5.5) camAt([-120,60,700],[0,0,20]);
+  else if(t<11){const k=seg(t,5.5,8);camAt([lerp(-120,0,k),lerp(60,30,k),lerp(700,760,k)],[0,10,40]);}
+  else if(t<15.5){const k=seg(t,11,12.5);camAt([lerp(0,-200,k),lerp(30,80,k),lerp(760,-560,k)],[0,10,60]);}
+  else if(t<22.5){const k=seg(t,15.5,17);camAt([lerp(-200,-300,k),lerp(80,150,k),lerp(-560,640,k)],[0,10,0]);}
+  else if(t<29) camAt([-300,150,640],[0,10,20]);
+  else{const a=lerp(-0.5,0.5,seg(t,29,34));camAt([Math.sin(a)*620,120,Math.cos(a)*620],[0,0,10]);}
+  // --- etiquetas ---
+  const showBY=t>=7.5&&t<11;
+  place(labs.b,new THREE.Vector3(-75,BAR_Y[0]+9+26,bars[0].position.z),showBY?1:0);
+  place(labs.y,new THREE.Vector3(96,BAR_Y[1]-9-28,bars[1].position.z),showBY?1:0);
+  place(labs.x,new THREE.Vector3(-70,88+22,-28),(t>3.4&&t<5.5)?1:0);
+  place(labs.r,new THREE.Vector3(-102,70-24,ppz+5),(t>3.4&&t<5.5)?1:0);
+  R.render(S,C);
+};
+window.DURATION=34;
+render(0);
+}
+</script></body></html>
