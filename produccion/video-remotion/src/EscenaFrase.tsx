@@ -8,13 +8,13 @@ const ease = Easing.bezier(0.16, 1, 0.3, 1);
 // Escena con una frase (sin etiqueta de accesorio): antetítulo naranja + frase grande.
 export const EscenaFrase: React.FC<{
   clip: string;
-  antetitulo: string;
-  frase: string;
+  antetitulo?: string;
+  frase?: string;
   tamano?: number;
   zoomDesde?: number;
   zoomHasta?: number;
   origen?: string;
-}> = ({ clip, antetitulo, frase, tamano = 132, zoomDesde = 1.0, zoomHasta = 1.08, origen = "50% 50%" }) => {
+}> = ({ clip, antetitulo = "", frase = "", tamano = 132, zoomDesde = 1.0, zoomHasta = 1.08, origen = "50% 50%" }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const zoom = interpolate(frame, [0, durationInFrames], [zoomDesde, zoomHasta]);
@@ -36,7 +36,7 @@ export const EscenaFrase: React.FC<{
         }}
       />
       <Img src={staticFile("logo-alexmar.png")} style={{ position: "absolute", left: 60, top: 250, width: 270 }} />
-      <div style={{ position: "absolute", left: 80, width: 840, bottom: 430, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+      {frase ? <div style={{ position: "absolute", left: 80, width: 840, bottom: 430, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
         <div
           style={{
             fontFamily: BODY, fontWeight: 800, fontSize: 40, letterSpacing: "0.2em", color: NARANJA,
@@ -56,7 +56,7 @@ export const EscenaFrase: React.FC<{
           </div>
         </div>
         <div style={{ marginTop: 18, height: 12, width: 220, background: NARANJA, transform: `scaleX(${bar})`, transformOrigin: "0 50%" }} />
-      </div>
+      </div> : null}
     </AbsoluteFill>
   );
 };

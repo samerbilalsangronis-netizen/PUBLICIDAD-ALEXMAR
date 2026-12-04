@@ -3,10 +3,11 @@ import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentF
 import { Video } from "@remotion/media";
 import { BODY, DISPLAY, NARANJA } from "./fonts";
 
-export const Cierre: React.FC<{ clip?: string; linea1?: string; linea2?: string }> = ({
+export const Cierre: React.FC<{ clip?: string; linea1?: string; linea2?: string; sede?: string }> = ({
   clip = "outro",
   linea1 = "MARCA LÍDER",
   linea2 = "EN ACCESORIOS",
+  sede = "TOVAR · MÉRIDA",
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -60,7 +61,7 @@ export const Cierre: React.FC<{ clip?: string; linea1?: string; linea2?: string 
               textShadow: "0 2px 14px rgba(0,0,0,.9)",
             }}
           >
-            TOVAR · MÉRIDA
+            {sede}
           </div>
           <div
             style={{
