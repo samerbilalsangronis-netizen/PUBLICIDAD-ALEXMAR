@@ -90,11 +90,31 @@ texto = CrossSection(polys, FillRule.EvenOdd).translate((-ancho / 2, -cap / 2)).
 barra -= prism(texto, T - TXT_PROF, T + 1)
 print("texto: %.1f x %.1f mm" % (ancho * k, cap * k))
 # bolsillo por detrás bajo el texto (ahorra material, no se ve)
-barra -= prism(stadium(-50.0, 50.0, 0, 16.0), -1, 5.0)
+for sg in (-1, 1):  # dos bolsillos, dejando macizo el centro donde va la unión
+    barra -= prism(stadium(sg * 26.0, sg * 50.0, 0, 16.0), -1, 5.0)
 
-m = barra.to_mesh()
-tm = trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts, process=True)
-dest = os.path.join(HERE, "barra_universal_portaplacas.stl")
-tm.export(dest)
-print("STL:", dest)
-print("estanco:", tm.is_watertight, " volumen cm3: %.1f" % (tm.volume / 1000), " caja:", np.round(tm.extents, 2))
+# ---------------- División en 2 piezas tipo rompecabezas ----------------
+# La pieza IZQUIERDA lleva la "llave" (cuello + cabeza redonda) y la DERECHA el hueco.
+HOLGURA = 0.15                     # mm por lado, para que encaje a mano sin quedar flojo
+NECK, HEAD_R, HEAD_X = 5.0, 8.0, 12.0
+llave = (CrossSection.square((HEAD_X, 2 * NECK)).translate((-0.01, -NECK))
+         + CrossSection.circle(HEAD_R, 96).translate((HEAD_X, 0)))
+grande = CrossSection.square((L, H + 10), center=True)
+izq_cs = grande.translate((-L / 2, 0)) + llave
+der_cs = grande.translate((L / 2, 0)) - llave.offset(HOLGURA, JoinType.Round, circular_segments=96)
+izq = barra ^ prism(izq_cs, -2, T + 2)
+der = barra ^ prism(der_cs, -2, T + 2)
+
+
+def exportar(man, nombre):
+    mm = man.to_mesh()
+    t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts, process=False)
+    t.apply_translation((-t.bounds[0][0], -t.bounds[0][1], 0))
+    p = os.path.join(HERE, nombre)
+    t.export(p)
+    print(nombre, " estanco:", t.is_watertight, " vol cm3: %.1f" % (t.volume / 1000), " caja:", np.round(t.extents, 1),
+          " cuerpos:", len(man.decompose()))
+
+exportar(izq, "barra_portaplacas_pieza_A_izquierda.stl")
+exportar(der, "barra_portaplacas_pieza_B_derecha.stl")
+
