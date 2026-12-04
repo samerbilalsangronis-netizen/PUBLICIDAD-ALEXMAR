@@ -11,7 +11,10 @@ import { Cierre } from "./Cierre";
 import "./fonts";
 
 // Cortes cuadrados con la nota de voz (segundos donde empieza cada escena).
-const CORTES = [0, 7.5, 12.0, 16.9, 20.2, 25.0, 30.4, 34.2, 36.5, 39.8, 45.0, 51.4, 55.4, 60.2];
+// Escena 1 con la voz en vivo del video (labios sincronizados); la nota de voz entra en 4,0 s
+// desde su segundo 7,4 ("Muchos de nuestros clientes…"), así que el resto va corrido 3,4 s.
+const DESFASE = 3.4;
+const CORTES = [0, 4.0, ...[12.0, 16.9, 20.2, 25.0, 30.4, 34.2, 36.5, 39.8, 45.0, 51.4, 55.4, 60.2].map((t) => +(t - DESFASE).toFixed(2))];
 const T = 10;
 const FPS = 30;
 const largo = (i: number) => Math.round(CORTES[i + 1] * FPS) - Math.round(CORTES[i] * FPS);
@@ -20,7 +23,7 @@ export const DURACION_HOTSALE = Math.round(CORTES[CORTES.length - 1] * FPS);
 
 type E = { clip: string; ante?: string; frase?: string; tam?: number; z?: [number, number]; o?: string };
 const ESCENAS: E[] = [
-  { clip: "s01", ante: "¡ATENCIÓN!", frase: "Pueblo Llano", z: [1.0, 1.06] },
+  { clip: "s01", ante: "¡ATENCIÓN!", frase: "Pueblo Llano", z: [1.0, 1.04] },
   { clip: "s02", z: [1.05, 1.12] },
   { clip: "s03", ante: "¿NO PUDISTE LLEGAR AL", frase: "Viernes Negro?", tam: 120 },
   { clip: "s04", z: [1.0, 1.1] },

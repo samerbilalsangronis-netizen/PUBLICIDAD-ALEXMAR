@@ -35,7 +35,7 @@ export const EscenaFrase: React.FC<{
             "linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 46%, rgba(0,0,0,.78) 80%, rgba(0,0,0,.85) 100%)",
         }}
       />
-      <Img src={staticFile("logo-alexmar.png")} style={{ position: "absolute", left: 60, top: 250, width: 270 }} />
+      <Img src={staticFile("logo-alexmar.png")} style={{ position: "absolute", left: 50, top: 240, width: 340 }} />
       {frase ? <div style={{ position: "absolute", left: 80, width: 840, bottom: 430, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
         <div
           style={{
