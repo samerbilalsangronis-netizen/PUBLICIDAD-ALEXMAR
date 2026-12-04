@@ -51,9 +51,46 @@ for sg in (-1, 1):
     canal = CrossSection.square((b - a + NUT_W * 1.2, NUT_W), center=True).translate(((a + b) / 2, Y_PP))
     barra -= prism(canal, -1, NUT_D)
 
-# ventana central para ahorrar material y tiempo
-VENT = (55.0, 7.0)                 # medio largo, medio alto
-barra -= prism(stadium(-VENT[0], VENT[0], 0, 2 * VENT[1]), -1, T + 1)
+# ALEXMAR grabado en el centro de la cara frontal (bajo relieve: no estorba al portaplacas)
+TXT, TXT_ALTO, TXT_PROF, TXT_MAX_ANCHO = "ALEXMAR", 13.0, 1.0, 110.0
+from fontTools.ttLib import TTFont
+from fontTools.pens.basePen import BasePen
+from manifold3d import FillRule
+
+
+class FlatPen(BasePen):
+    def __init__(self, gs, steps=8):
+        super().__init__(gs); self.c, self.steps = [], steps
+    def _moveTo(self, p): self.c.append([p])
+    def _lineTo(self, p): self.c[-1].append(p)
+    def _curveToOne(self, p1, p2, p3):
+        p0 = self.c[-1][-1]
+        for i in range(1, self.steps + 1):
+            t = i / self.steps; u = 1 - t
+            self.c[-1].append(tuple(u**3*a + 3*u*u*t*b + 3*u*t*t*c + t**3*d for a, b, c, d in zip(p0, p1, p2, p3)))
+    def _qCurveToOne(self, p1, p2):
+        p0 = self.c[-1][-1]
+        for i in range(1, self.steps + 1):
+            t = i / self.steps; u = 1 - t
+            self.c[-1].append(tuple(u*u*a + 2*u*t*b + t*t*c for a, b, c in zip(p0, p1, p2)))
+    def _closePath(self): pass
+
+
+font = TTFont(os.path.join(HERE, "..", "antena-antenex", "fonts", "ArchivoBlack.ttf"))
+cmap, gs, hmtx = font.getBestCmap(), font.getGlyphSet(), font["hmtx"]
+cap = font["OS/2"].sCapHeight or 700
+polys, x = [], 0
+for ch in TXT:
+    g = cmap[ord(ch)]; pen = FlatPen(gs); gs[g].draw(pen)
+    polys += [[(px + x, py) for px, py in c] for c in pen.c if len(c) > 2]
+    x += hmtx[g][0] + 30
+ancho = x - 30
+k = min(TXT_ALTO / cap, TXT_MAX_ANCHO / ancho)
+texto = CrossSection(polys, FillRule.EvenOdd).translate((-ancho / 2, -cap / 2)).scale((k, k))
+barra -= prism(texto, T - TXT_PROF, T + 1)
+print("texto: %.1f x %.1f mm" % (ancho * k, cap * k))
+# bolsillo por detrás bajo el texto (ahorra material, no se ve)
+barra -= prism(stadium(-50.0, 50.0, 0, 16.0), -1, 5.0)
 
 m = barra.to_mesh()
 tm = trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts, process=True)
