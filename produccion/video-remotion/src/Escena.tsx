@@ -26,7 +26,7 @@ export const Escena: React.FC<{
             "linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 48%, rgba(0,0,0,.78) 82%, rgba(0,0,0,.85) 100%)",
         }}
       />
-      <Img src={staticFile("logo-alexmar.png")} style={{ position: "absolute", left: 70, top: 260, width: 170 }} />
+      <Img src={staticFile("logo-alexmar.png")} style={{ position: "absolute", left: 60, top: 250, width: 270 }} />
       <Subtitulo numero={numero} titulo={titulo} subtitulo={subtitulo} />
     </AbsoluteFill>
   );
