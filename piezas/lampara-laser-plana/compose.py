@@ -45,7 +45,9 @@ def ctext(y,t,f,fill,sp=0):
 # encabezado
 ctext(70,'ILUMINACIÓN LED',I8(26),NARC,sp=7)
 d.rectangle((W/2-70,118,W/2+70,124),fill=NAR)
-ctext(140,'MINI BARRA LED',A(118),CREMA)
+t='LÁMPARA LÁSER PLANA'; fs=118
+while d.textlength(t,font=A(fs))>980: fs-=2
+ctext(140+(118-fs)//2,t,A(fs),CREMA)
 ctext(290,'CON BASE TEXAS',A(54),NARC,sp=4)
 # especificaciones visibles
 ctext(1055,'Base metálica pulida  ·  Diseño TEXAS calado',I7(30),CREMA)
