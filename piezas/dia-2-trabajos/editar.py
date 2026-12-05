@@ -2,14 +2,15 @@ import sys, numpy as np
 from PIL import Image, ImageOps, ImageFilter, ImageEnhance, ImageDraw
 D=sys.argv[1]
 LOGO=Image.open('/home/user/PUBLICIDAD-ALEXMAR/produccion/video-remotion/public/logo-alexmar.png').convert('RGBA')
-PLACAS={1:[(1560,1700,1810,1840)],2:[(1495,1690,1675,1845)],3:[(435,2050,520,2115)]}
-OFFSET={1:0.5,2:0.0,3:0.0}
+PLACAS={1:[(1560,1700,1810,1840)],2:[(1495,1690,1675,1845)],3:[(435,2050,520,2115)],4:[]}
+OFFSET={1:0.5,2:0.0,3:0.0,4:0.35}
+LUT4=[0,0.20,0.56,0.88,0.985]
 x=np.linspace(0,1,256); lut=np.interp(x,[0,0.12,0.5,0.85,1],[0,0.16,0.53,0.87,0.985])
-for i in (1,2,3):
+for i in [int(a) for a in sys.argv[2:]] or (1,2,3):
     im=ImageOps.exif_transpose(Image.open(f'{D}/trabajo{i}-original.jpg')).convert('RGB')
     for b in PLACAS[i]: im.paste(im.crop(b).filter(ImageFilter.GaussianBlur(24)),b)
     a=np.asarray(im).astype(np.float32)/255
-    a=np.interp(a,x,lut)
+    a=np.interp(a,x,np.interp(x,[0,0.12,0.5,0.85,1],LUT4) if i==4 else lut)
     a[...,0]*=1.015; a[...,2]*=0.985
     im=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8))
     im=ImageEnhance.Color(im).enhance(1.08); im=im.filter(ImageFilter.UnsharpMask(radius=2,percent=60,threshold=3))
