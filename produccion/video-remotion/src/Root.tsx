@@ -7,6 +7,7 @@ import { DURACION_PL, PuebloLlanoComercial } from "./PuebloLlanoComercial";
 import { DURACION_ANDES, RutaAndesComercial } from "./RutaAndesComercial";
 import { DURACION_HOTSALE, HotSaleComercial } from "./HotSaleComercial";
 import { DURACION_DIA2, Dia2Comercial } from "./Dia2Comercial";
+import { ESC_H1, ESC_H2, Historia1, Historia2, duracionHistoria } from "./Dia2Historias";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -18,6 +19,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="RutaAndesComercial" component={RutaAndesComercial} durationInFrames={DURACION_ANDES} fps={30} width={1080} height={1920} />
       <Composition id="HotSaleComercial" component={HotSaleComercial} durationInFrames={DURACION_HOTSALE} fps={30} width={1080} height={1920} />
       <Composition id="Dia2Comercial" component={Dia2Comercial} durationInFrames={DURACION_DIA2} fps={30} width={1080} height={1920} />
+      <Composition id="Dia2Historia1" component={Historia1} durationInFrames={duracionHistoria(ESC_H1)} fps={30} width={1080} height={1920} />
+      <Composition id="Dia2Historia2" component={Historia2} durationInFrames={duracionHistoria(ESC_H2)} fps={30} width={1080} height={1920} />
     </>
   );
 };
