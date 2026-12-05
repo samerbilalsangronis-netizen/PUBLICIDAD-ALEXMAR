@@ -12,7 +12,7 @@ const T = 10;
 const CIERRE = 105;
 export const duracionHistoria = (e: E[]) => e.reduce((a, x) => a + x.f, 0) + CIERRE;
 
-const Historia: React.FC<{ escenas: E[] }> = ({ escenas }) => (
+const Historia: React.FC<{ escenas: E[]; l1?: string; l2?: string }> = ({ escenas, l1 = "ABIERTOS HOY", l2 = "HASTA LAS 4 PM" }) => (
   <AbsoluteFill style={{ backgroundColor: "#0b0b0b" }}>
     <TransitionSeries>
       {escenas.flatMap((e, i) => [
@@ -22,7 +22,7 @@ const Historia: React.FC<{ escenas: E[] }> = ({ escenas }) => (
         <TransitionSeries.Transition key={`t${i}`} presentation={(i === 0 ? slide({ direction: "from-right" }) : flashZoom()) as TransitionPresentation<Record<string, unknown>>} timing={linearTiming({ durationInFrames: T })} />,
       ])}
       <TransitionSeries.Sequence durationInFrames={CIERRE}>
-        <Cierre clip="dia2/d1" linea1="ABIERTOS HOY" linea2="HASTA LAS 4 PM" sede="SEDE PUEBLO LLANO" />
+        <Cierre clip="dia2/d1" linea1={l1} linea2={l2} sede="SEDE PUEBLO LLANO" />
       </TransitionSeries.Sequence>
     </TransitionSeries>
   </AbsoluteFill>
@@ -38,3 +38,8 @@ export const ESC_H2: E[] = [
 ];
 export const Historia1: React.FC = () => <Historia escenas={ESC_H1} />;
 export const Historia2: React.FC = () => <Historia escenas={ESC_H2} />;
+export const ESC_H3: E[] = [
+  { clip: "d2", ante: "DÍA 2 · VIERNES NEGRO", frase: "¡Última hora!", f: 85 },
+  { clip: "d5", ante: "APROVECHA LAS PROMOS", frase: "Cerramos a las 4", tam: 102, f: 85 },
+];
+export const Historia3: React.FC = () => <Historia escenas={ESC_H3} l1="¡CORRE QUE" l2="CERRAMOS A LAS 4!" />;
