@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 9:33 a. m. | Historia IG | ¡Ya abrimos! Día 2 (foto del toldo + música CC BY) | ✅ Programada (Metricool) |
 | 10:30 a. m. | Feed IG | Post "Día 2 Viernes Negro" 1080×1350 | Esperando OK |
-| 11:30 a. m. | Reel IG | "Tú lo compras, nosotros lo instalamos" (mercancía + 3 instalaciones, 29 s) | ✅ Programado (Metricool) |
+| 11:30 a. m. | Reel IG | "Tú lo compras, nosotros lo instalamos" (mercancía + 3 instalaciones, 29 s) | En borrador: esperando tu canción |
 | 12:30 p. m. | Historia | Instalación 1 · "INSTALANDO AHORA ⚡" | Esperando video |
 | 1:30 p. m. | Historia | Producto estrella con precio Viernes Negro | Falta precio |
 | 2:30 p. m. | Historia | Instalación 2 · "Otro cliente que sale equipado" | Esperando video |
