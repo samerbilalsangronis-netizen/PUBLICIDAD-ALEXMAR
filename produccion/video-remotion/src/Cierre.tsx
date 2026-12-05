@@ -3,11 +3,12 @@ import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentF
 import { Video } from "@remotion/media";
 import { BODY, DISPLAY, NARANJA } from "./fonts";
 
-export const Cierre: React.FC<{ clip?: string; linea1?: string; linea2?: string; sede?: string }> = ({
+export const Cierre: React.FC<{ clip?: string; linea1?: string; linea2?: string; sede?: string; tamano?: number }> = ({
   clip = "outro",
   linea1 = "MARCA LÍDER",
   linea2 = "EN ACCESORIOS",
   sede = "TOVAR · MÉRIDA",
+  tamano = 92,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -36,7 +37,7 @@ export const Cierre: React.FC<{ clip?: string; linea1?: string; linea2?: string;
           <div
             style={{
               fontFamily: DISPLAY,
-              fontSize: 92,
+              fontSize: tamano,
               color: "white",
               lineHeight: 1.05,
               opacity: l1,
