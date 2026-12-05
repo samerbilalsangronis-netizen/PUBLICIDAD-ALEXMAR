@@ -1,10 +1,11 @@
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageOps
 F, D = sys.argv[1], sys.argv[2]
+V2=len(sys.argv)>3
 A=lambda s: ImageFont.truetype(f'{F}/Anton.ttf',s); I8=lambda s: ImageFont.truetype(f'{F}/Inter-800.ttf',s)
 BL=(255,255,255); NAR=(232,93,36); NARC=(255,170,120)
-src=ImageOps.exif_transpose(Image.open(f'{D}/foto-original.jpg')).convert('RGB')
-box=(120,565,225,605); src.paste(src.crop(box).filter(ImageFilter.GaussianBlur(20)),box)  # placa
+src=ImageOps.exif_transpose(Image.open(f'{D}/foto-original-2.jpg' if V2 else f'{D}/foto-original.jpg')).convert('RGB')
+if not V2: box=(120,565,225,605); src.paste(src.crop(box).filter(ImageFilter.GaussianBlur(20)),box)  # placa
 src=ImageEnhance.Contrast(ImageEnhance.Color(src).enhance(1.12)).enhance(1.06)
 logo=Image.open('/home/user/PUBLICIDAD-ALEXMAR/produccion/video-remotion/public/logo-alexmar.png').convert('RGBA')
 def make(W,H,out):
@@ -25,8 +26,12 @@ def make(W,H,out):
     ct(y0+int(190*k),'DE DESCUENTOS',A(int(112*k)),NARC,sp=int(3*k))
     t='APROVECHA'; f=A(int(96*k)); w=d.textlength(t,font=f); px=int(40*k); yb=y0+int(355*k)
     d.rectangle(((W-w)/2-px,yb,(W+w)/2+px,yb+int(138*k)),fill=NAR); d.text(((W-w)/2,yb+int(8*k)),t,font=f,fill=BL)
-    ct(H-int(300*k),'HOY CERRAMOS A LAS 4 PM',A(int(72*k)),BL)
-    ct(H-int(200*k),'SEDE PUEBLO LLANO · C-9, LA CURVA DE LOS LUISES',I8(int(28*k)),NARC,sp=1)
+    if V2:
+        ct(H-int(300*k),'SEDE PUEBLO LLANO',A(int(84*k)),BL,sp=int(2*k))
+        ct(H-int(195*k),'C-9, SECTOR LA CURVA DE LOS LUISES',I8(int(32*k)),NARC,sp=1)
+    else:
+        ct(H-int(300*k),'HOY CERRAMOS A LAS 4 PM',A(int(72*k)),BL)
+        ct(H-int(200*k),'SEDE PUEBLO LLANO · C-9, LA CURVA DE LOS LUISES',I8(int(28*k)),NARC,sp=1)
     ct(H-int(140*k),'0416-676 83 93',I8(int(40*k)),BL,sp=2)
     im.convert('RGB').save(out,quality=94)
-make(1080,1920,f'{D}/alexmar-ultimas-horas-historia.jpg')
+make(1080,1920,f'{D}/alexmar-ultimas-horas-historia-v2.jpg' if V2 else f'{D}/alexmar-ultimas-horas-historia.jpg')
