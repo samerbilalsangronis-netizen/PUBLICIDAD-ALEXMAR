@@ -2,8 +2,8 @@ import sys, numpy as np
 from PIL import Image, ImageOps, ImageFilter, ImageEnhance, ImageDraw
 D=sys.argv[1]
 LOGO=Image.open('/home/user/PUBLICIDAD-ALEXMAR/produccion/video-remotion/public/logo-alexmar.png').convert('RGBA')
-PLACAS={1:[(1560,1700,1810,1840)],2:[(1495,1690,1675,1845)],3:[(435,2050,520,2115)],4:[],5:[(895,645,940,670)],6:[]}
-OFFSET={1:0.5,2:0.0,3:0.0,4:0.35,5:0.43,6:0.2}
+PLACAS={1:[(1560,1700,1810,1840)],2:[(1495,1690,1675,1845)],3:[(435,2050,520,2115)],4:[],5:[(895,645,940,670)],6:[],7:[(120,565,225,605)]}
+OFFSET={1:0.5,2:0.0,3:0.0,4:0.35,5:0.43,6:0.2,7:0.5}
 LUT4=[0,0.20,0.56,0.88,0.985]
 x=np.linspace(0,1,256); lut=np.interp(x,[0,0.12,0.5,0.85,1],[0,0.16,0.53,0.87,0.985])
 for i in [int(a) for a in sys.argv[2:]] or (1,2,3):
