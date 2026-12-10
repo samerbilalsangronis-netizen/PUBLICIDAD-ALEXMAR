@@ -60,7 +60,7 @@ P=[(3,'RADIOS BLUETOOTH','Pioneer MVH-S325BT',{}),(1,'RADIOS BLUETOOTH','Pioneer
    (6,'MEDIOS 8"','Star Audio MS-BA-8',{}),(11,'MEDIOS','Power SU',{'cy':0.45}),
    (9,'PLANTAS','Star Audio BA-800.4 · 800 W RMS',{}),(10,'PLANTAS PARA BAJO','Stetsom HL400.1 Bass · 400 W RMS',{'cy':0.4}),
    (7,'CAJONES DE BAJO','Star Audio · 400 W',{}),(8,'CONTROLES REMOTOS','Stetsom SX2 · alcance hasta 500 m',{'cy':0.45})]
-total=len(P)+2
+total=len(P)+3
 portada('s01-portada.jpg',total)
-for k,(n,c,m,kw) in enumerate(P): producto(f's{k+2:02d}.jpg',n,c,m,k+2,total,**kw)
+for k,(n,c,m,kw) in enumerate(P): producto(f's{k+3:02d}.jpg',n,c,m,k+3,total,**kw)
 cierre(f's{total:02d}-cierre.jpg',total,total)
