@@ -12,6 +12,7 @@ import { DURACION_MERCANCIA, MercanciaComercial } from "./MercanciaComercial";
 import { DURACION_WA26, Wa26Comercial } from "./Wa26Comercial";
 import { DURACION_SONIDO, SonidoComercial } from "./SonidoComercial";
 import { ESC_H1, ESC_H2, ESC_H3, Historia1, Historia2, Historia3, duracionHistoria } from "./Dia2Historias";
+import { DURACION_GRUA, GruaComercial } from "./GruaComercial";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -29,6 +30,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="MercanciaComercial" component={MercanciaComercial} durationInFrames={DURACION_MERCANCIA} fps={30} width={1080} height={1920} />
       <Composition id="Wa26Comercial" component={Wa26Comercial} durationInFrames={DURACION_WA26} fps={30} width={1080} height={1920} />
       <Composition id="SonidoComercial" component={SonidoComercial} durationInFrames={DURACION_SONIDO} fps={30} width={1080} height={1920} />
+      <Composition id="GruaComercial" component={GruaComercial} durationInFrames={DURACION_GRUA} fps={30} width={1080} height={1920} />
       <Composition id="Dia2Historia3" component={Historia3} durationInFrames={duracionHistoria(ESC_H3)} fps={30} width={1080} height={1920} />
     </>
   );
