@@ -72,3 +72,25 @@ El final se arma en dos partes que se pegan:
 - Toma 3 o 4 fotos seguidas y mándalas como **documento**.
 
 La toma con IA se marca como contenido generado con IA al publicar.
+
+---
+# LISTA FINAL DE TOMAS (15 dic) · reel de ~1:45 con la voz recortada (notas 1, 5, 6 y 8)
+
+Todo en vertical, 2 s antes y 2 s después de cada acción, mandar como documento.
+
+| # | Toma | Va sobre | Graba |
+|---|---|---|---|
+| 1 | El jefe detrás del mostrador saludando a cámara y hablando (no importa qué diga, uso su nota de voz) | Saludo | 15 s |
+| 2 | Plano cerrado: manos del jefe sobre el mostrador / atendiendo un cliente | Saludo | 5 s |
+| 3 | Cliente recibiendo su carro y dando la mano | Gracias a clientes | 5 s |
+| 4 | Cada empleado en su puesto, mira a cámara y sonríe/saluda | Gracias al equipo | 3 s c/u |
+| 5 | Cliente conversando en el mostrador o viendo productos | Recomendaciones | 5 s |
+| 6 | Fachada Tovar y fachada Pueblo Llano | Recomendaciones | 5 s c/u |
+| 7 | Equipo abrazado o dándose la mano / brindis | Unión | 6 s |
+| 8 | Detalle navideño del local (arbolito, luces, pesebre) si hay | Unión / esperanza | 5 s |
+| 9 | Luces de un carro prendiéndose al atardecer | Esperanza | 5 s |
+| 10 | Bandera de Venezuela (en el local o en un carro) si hay | Familia venezolana | 4 s |
+| 11 | FINAL en tierra: todos frente al negocio, jefe al centro, saludando y gritando "¡Feliz 2027!" | Despedida | 8 s |
+| 12 | FOTOS para la IA: 3-4 fotos desde 2-3 m de alto, a 6-8 m, todos con brazos arriba | Despedida (toma aérea) | fotos |
+
+Los trabajos del año (instalaciones, sonido, luces) ya están en el sistema.
