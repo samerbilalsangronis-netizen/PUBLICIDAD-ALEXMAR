@@ -74,19 +74,70 @@ def producto(src,cy,ante,titulo,sub,n,tot,cu=False,tsize=92):
     d.rectangle((56,H-165,56+120,H-162),fill=ORO)
     if sub: d.text((56,H-140),sub,font=font('Montserrat.ttf',27,500),fill=NUDE)
     pie(im,n,tot); return im.convert('RGB')
-TOT=10
-items=[
- ('27595cce',0.45,'SPLASH · COLECCIÓN BRÛLÉE','Brûlée','Love Spell · Coconut Passion · Pure Seduction',True),
- ('a76d27ea',0.45,'SPLASH · 250 ML','Clásicos','Pure Seduction · Love Spell · Amber Romance',True),
- ('ebd48f5e',0.45,'SPLASH SHIMMER · 250 ML','Velvet Petals Joy','Con destellos brillantes',False),
- ('f02dd214',0.45,'SPLASH · 250 ML','Glazed Petals & Berries','Pétalos y frutos rojos',False),
- ('c8b808c1',0.40,'CREMA CORPORAL · 236 ML','Pure Seduction','Fragrance lotion',False),
- ('5ffb0d71',0.40,'CREMA SHIMMER · 236 ML','Velvet Petals','Con destellos brillantes',False),
- ('8eb36ac6',0.40,'CREMA CORPORAL · 236 ML','Amber Romance','Fragrance lotion',False),
- ('bb85b584',0.40,'CREMAS CORPORALES · 236 ML','Bare Vanilla','y Amber Romance',True),
+def realzar(im):
+    im=ImageOps.autocontrast(im.convert('RGB'),cutoff=0.5)
+    a=np.array(im).astype(float)/255; a=a**0.92; a=np.clip((a-0.5)*1.10+0.5,0,1); a[...,0]*=1.03; a[...,2]*=0.97
+    im=Image.fromarray((np.clip(a,0,1)*255).astype('uint8')); im=ImageEnhance.Color(im).enhance(1.10)
+    return im.filter(ImageFilter.UnsharpMask(radius=2,percent=70,threshold=2))
+import random
+def fondo_bokeh(seed=3):
+    y=np.linspace(0,1,H)[:,None]; x=np.linspace(-1,1,W)[None,:]
+    r=np.sqrt(x**2+(y-0.45)**2*1.6)
+    base=np.array([58,38,28])*(1-0.75*np.clip(r,0,1))[...,None]+np.array([14,10,9])*0.6
+    im=Image.fromarray(np.clip(base,0,255).astype('uint8')).convert('RGBA')
+    rnd=random.Random(seed); lay=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(lay)
+    for _ in range(38):
+        cx,cy,rr=rnd.randint(0,W),rnd.randint(0,H),rnd.randint(14,60); a=rnd.randint(25,85)
+        d.ellipse((cx-rr,cy-rr,cx+rr,cy+rr),fill=(235,190,105,a))
+    im.alpha_composite(lay.filter(ImageFilter.GaussianBlur(6))); return im
+def tarjeta(src,box,ante,titulo,sub,n,tot,alto=900,top=105,pad=0.18,seed=3):
+    im=fondo_bokeh(seed)
+    orig=ImageOps.exif_transpose(Image.open(U+src)).convert('RGB')
+    x0,x1,y0,y1=[v*4 for v in box]; bw=x1-x0; bh=y1-y0; px=int(bw*pad)
+    cx0=max(0,x0-px); cx1=min(orig.width,x1+px); c=realzar(orig.crop((cx0,y0-int(bh*0.07),cx1,y1+int(bh*0.05))))
+    s=alto/c.height; c=c.resize((round(c.width*s),alto),Image.LANCZOS)
+    # viñeta interna leve
+    a=np.array(c).astype(float); yy=np.linspace(-1,1,c.height)[:,None]; xx=np.linspace(-1,1,c.width)[None,:]
+    a*= (1-0.22*np.clip(xx**2*0.8+yy**2*0.6-0.3,0,1))[...,None]; c=Image.fromarray(a.astype('uint8')).convert('RGBA')
+    m=Image.new('L',c.size,0); ImageDraw.Draw(m).rounded_rectangle((0,0,c.width-1,c.height-1),radius=36,fill=255); c.putalpha(m)
+    X=(W-c.width)//2
+    sh=Image.new('RGBA',(W,H),(0,0,0,0)); ImageDraw.Draw(sh).rounded_rectangle((X+6,top+14,X+c.width+6,top+alto+14),radius=36,fill=(0,0,0,170)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
+    im.alpha_composite(c,(X,top))
+    ImageDraw.Draw(im).rounded_rectangle((X-1,top-1,X+c.width,top+alto),radius=37,outline=ORO,width=3)
+    grad(im,False,420,215)
+    logo(im,220,44,36); precio(im,W-150,150,112,False)
+    d=ImageDraw.Draw(im)
+    espaciado(d,(56,H-330),ante,font('Montserrat.ttf',30,700),ORO,7)
+    fo=font('Playfair.ttf',92,600)
+    while d.textlength(titulo,font=fo)>W-110: fo=font('Playfair.ttf',fo.size-4,600)
+    sombra_txt(d,(52,H-285),titulo,fo,CREMA)
+    d.rectangle((56,H-165,56+120,H-162),fill=ORO)
+    if sub: d.text((56,H-140),sub,font=font('Montserrat.ttf',27,500),fill=NUDE)
+    pie(im,n,tot); return im.convert('RGB')
+TOT=16
+for f in os.listdir(OUT):
+    if f.startswith('bm-essence-carrusel'): os.remove(OUT+f)
+B='27595cce'; A='a76d27ea'
+seq=[
+ ('g',B,0.45,'SPLASH · COLECCIÓN BRÛLÉE','Brûlée','Love Spell · Coconut Passion · Pure Seduction',True),
+ ('t',B,(72,278,168,822),'SPLASH · COLECCIÓN BRÛLÉE','Love Spell Brûlée','Fragrance mist · 250 ml',0.18),
+ ('t',B,(338,533,188,828),'SPLASH · COLECCIÓN BRÛLÉE','Coconut Passion Brûlée','Fragrance mist · 250 ml',0.18),
+ ('t',B,(558,748,232,802),'SPLASH · COLECCIÓN BRÛLÉE','Pure Seduction Brûlée','Fragrance mist · 250 ml',0.18),
+ ('g',A,0.45,'SPLASH · 250 ML','Clásicos','Pure Seduction · Love Spell · Amber Romance',True),
+ ('t',A,(118,324,112,802),'SPLASH · 250 ML','Pure Seduction','Fragrance mist',0.06),
+ ('t',A,(362,535,184,748),'SPLASH · 250 ML','Love Spell','Fragrance mist',0.06),
+ ('t',A,(540,692,232,712),'SPLASH · 250 ML','Amber Romance','Fragrance mist',0.06),
+ ('g','ebd48f5e',0.45,'SPLASH SHIMMER · 250 ML','Velvet Petals Joy','Con destellos brillantes',False),
+ ('g','f02dd214',0.45,'SPLASH · 250 ML','Glazed Petals & Berries','Pétalos y frutos rojos',False),
+ ('g','c8b808c1',0.40,'CREMA CORPORAL · 236 ML','Pure Seduction','Fragrance lotion',False),
+ ('g','5ffb0d71',0.40,'CREMA SHIMMER · 236 ML','Velvet Petals','Con destellos brillantes',False),
+ ('g','8eb36ac6',0.40,'CREMA CORPORAL · 236 ML','Amber Romance','Fragrance lotion',False),
+ ('g','bb85b584',0.40,'CREMAS CORPORALES · 236 ML','Bare Vanilla','y Amber Romance',True),
 ]
-for i,(s,cy,a,t,sub,cu) in enumerate(items):
-    producto(s+'-image.jpg',cy,a,t,sub,i+2,TOT,cu).save(OUT+f'bm-essence-carrusel-{i+2:02d}.jpg',quality=93)
+for i,(k,s_,p,a,t,sub,x) in enumerate(seq):
+    n=i+2
+    im=producto(s_+'-image.jpg',p,a,t,sub,n,TOT,x) if k=='g' else tarjeta(s_+'-image.jpg',p,a,t,sub,n,TOT,pad=x,seed=n)
+    im.save(OUT+f'bm-essence-carrusel-{n:02d}.jpg',quality=93)
 # portada: collage 2x2
 im=Image.new('RGBA',(W,H),OSC+(255,))
 tiles=['8eb36ac6','27595cce','a76d27ea','c8b808c1']; tw,th=W//2,int(H*0.78)//2
@@ -120,6 +171,6 @@ d.text((W-48,H-52),f'{TOT}/{TOT}',font=font('Montserrat.ttf',28,600),fill=NUDE,a
 im.convert('RGB').save(OUT+f'bm-essence-carrusel-{TOT:02d}.jpg',quality=93)
 # hoja
 fs=sorted(os.listdir(OUT)); fs=[f for f in fs if f.startswith('bm-essence-carrusel')]
-s=Image.new('RGB',(5*270+60,2*338+30),(20,18,16))
-for k,f in enumerate(fs): s.paste(Image.open(OUT+f).resize((270,338)),(10+(k%5)*280,10+(k//5)*348))
+s=Image.new('RGB',(8*270+90,2*338+30),(20,18,16))
+for k,f in enumerate(fs): s.paste(Image.open(OUT+f).resize((270,338)),(10+(k%8)*280,10+(k//8)*348))
 s.save('/tmp/bm/hoja-carrusel.jpg',quality=90)
