@@ -9,7 +9,7 @@ import { EscenaFrase } from "./EscenaFrase";
 import { Cierre } from "./Cierre";
 import "./fonts";
 
-// Grúa Ford Super Duty: luces policiales, barra LED, colectera, copas, rotulado.
+// Grúa Ford Super Duty: luces policiales, barra LED, colectera, luces de plataforma y laterales, copas, rotulado.
 // Sin música: Samer le pone la suya. Placa difuminada en "parrilla" y "barra".
 const FPS = 30;
 const T = 8;
@@ -17,10 +17,13 @@ const T = 8;
 type E = { clip: string; seg: number; ante: string; frase: string; tam?: number; z: [number, number] };
 export const ESC_GRUA: E[] = [
   { clip: "gancho", seg: 3.0, ante: "GRÚA FORD SUPER DUTY", frase: "¿Te ven llegar?", tam: 150, z: [1.0, 1.1] },
+  { clip: "taller", seg: 1.5, ante: "MANOS A LA OBRA", frase: "Así llegó al taller", tam: 118, z: [1.0, 1.06] },
   { clip: "parrilla", seg: 2.0, ante: "INSTALAMOS", frase: "Luces policiales de parrilla", tam: 112, z: [1.08, 1.0] },
   { clip: "barra", seg: 1.5, ante: "INSTALAMOS", frase: "Barra LED", tam: 140, z: [1.0, 1.08] },
   { clip: "colectera", seg: 2.0, ante: "REPARAMOS", frase: "Colectera policial", tam: 124, z: [1.08, 1.0] },
+  { clip: "plataforma", seg: 2.0, ante: "INSTALAMOS", frase: "Luces de plataforma", tam: 124, z: [1.0, 1.08] },
   { clip: "control", seg: 1.5, ante: "INSTALAMOS", frase: "Control de luces", tam: 128, z: [1.0, 1.08] },
+  { clip: "laterales", seg: 2.0, ante: "INSTALAMOS", frase: "Luces laterales", tam: 128, z: [1.08, 1.0] },
   { clip: "copas1", seg: 1.5, ante: "COLOCAMOS", frase: "Copas cromadas", tam: 132, z: [1.08, 1.0] },
   { clip: "copas2", seg: 1.5, ante: "ADELANTE Y ATRÁS", frase: "Copas cromadas", tam: 132, z: [1.0, 1.08] },
   { clip: "rotulado", seg: 1.5, ante: "TAMBIÉN HACEMOS", frase: "Rotulado", tam: 140, z: [1.06, 1.0] },
@@ -35,8 +38,9 @@ export const DURACION_GRUA = durs.reduce((a, b) => a + b, 0) - T * (durs.length 
 export const GruaComercial: React.FC = () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tr: TransitionPresentation<any>[] = [
-    flashZoom(), slide({ direction: "from-right" }), wipe({ direction: "from-left" }), slide({ direction: "from-left" }),
-    slide({ direction: "from-right" }), slide({ direction: "from-left" }), iris(), slide({ direction: "from-right" }), fade(),
+    flashZoom(), slide({ direction: "from-left" }), slide({ direction: "from-right" }), wipe({ direction: "from-left" }), slide({ direction: "from-left" }),
+    slide({ direction: "from-right" }), wipe({ direction: "from-right" }), slide({ direction: "from-left" }), slide({ direction: "from-right" }),
+    iris(), slide({ direction: "from-left" }), fade(),
   ];
   const items: React.ReactNode[] = [];
   ESC_GRUA.forEach((e, i) => {
