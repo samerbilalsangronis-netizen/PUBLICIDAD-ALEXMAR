@@ -1,4 +1,4 @@
-# Guion · Despedida de año ALEXMAR 2026 (versión 3)
+# Guion · Despedida de año ALEXMAR 2026 (versión 4)
 
 Duración: entre 60 y 90 s, vertical (reel).
 Audio: voz del jefe durante todo el video + gaita de fondo (la pone Samer).
@@ -49,9 +49,26 @@ Reglas: celular en vertical, lente limpio, 2 s antes y 2 s después de cada acci
 | 6 | Cada empleado en su puesto, sonríe y saluda | "A nuestro equipo…" | 2-3 s c/u |
 | 7 | Las dos sedes (fachada Tovar y Pueblo Llano) | "…desde Tovar hasta Pueblo Llano." | 3 s c/u |
 | 8 | Equipo junto abrazado / brindis | "…la unión de la familia venezolana…" | 5 s |
-| 9 | FINAL · DRON: todos frente al local saludando, el dron se aleja subiendo | "¡Feliz Navidad y próspero 2027!" | 12-15 s, 2-3 intentos |
+| 9 | FINAL · EQUIPO FRENTE AL NEGOCIO (en tierra) + FOTO para la toma aérea con IA (ver abajo) | "¡Feliz Navidad y próspero 2027!" | 6-8 s |
 
 También uso los videos de trabajos que ya están en el sistema y las fotos y videos del año que mandes.
 
 ## Cierre en pantalla
 "FELIZ NAVIDAD · PRÓSPERO 2027" + logo ESCUDERÍA ALEXMAR + 0416-676 83 93.
+
+## Final con toma aérea hecha con IA (sin volar el dron)
+El final se arma en dos partes que se pegan:
+1. **Video en tierra (celular):** todos frente al negocio, el jefe en el centro, saludando y gritando "¡Feliz 2027!" (6-8 s).
+2. **Foto para la IA:** justo después, sin que nadie se mueva, una FOTO desde el mismo sitio. Con esa foto genero el alejamiento hacia arriba tipo dron.
+
+### Cómo tomar la foto
+- **Vertical** y con la cámara principal del celular (no el gran angular ni zoom), en máxima calidad.
+- **Desde un poco más alto**: parado en una silla, escalera o la batea de una camioneta (2 a 3 m), mirando un poco hacia abajo.
+- **Que entre todo:** el grupo completo con el letrero del negocio visible y algo de calle delante y cielo/techo encima. Deja aire alrededor, no los cortes en los bordes.
+- **A unos 6 a 8 m del grupo**, que las caras se vean pero no muy grandes (la IA respeta mejor las caras pequeñas).
+- Todos mirando a la cámara, brazos arriba saludando, sin nadie tapado.
+- Buena luz pareja (media tarde o con sombra), sin el sol de frente a la cámara.
+- Calle despejada: sin carros con placa al frente si se puede (si salen, las difumino).
+- Toma 3 o 4 fotos seguidas y mándalas como **documento**.
+
+La toma con IA se marca como contenido generado con IA al publicar.
