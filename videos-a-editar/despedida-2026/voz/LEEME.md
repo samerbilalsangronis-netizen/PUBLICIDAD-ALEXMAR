@@ -1,3 +1,5 @@
-Notas de voz del jefe para el video de despedida 2026 (enviadas 14 dic, 5:05 a 5:30 pm).
-nota1..nota8 en orden de grabación. Total ~178 s. Guion: ../guion-grabacion.md
-Sin transcribir todavía (huggingface bloqueado en la sesión del 14 dic).
+Notas de voz del jefe para el video de despedida 2026 (14 dic, 5:05 a 5:30 pm).
+Samer confirmó: cada nota es un párrafo del guion, en orden (nota1..nota8). Total ~178 s.
+voz-completa.m4a = las 8 limpiadas (highpass, afftdn, compresor, loudnorm -16) con 0,7 s entre notas: 181,7 s.
+Duraciones limpias: 16.5 16.1 21.7 17.3 26.4 29.3 18.1 30.6 s.
+Sin transcribir (huggingface bloqueado en la nube).
