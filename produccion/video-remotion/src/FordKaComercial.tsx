@@ -4,7 +4,7 @@ import { TransitionSeries, linearTiming, type TransitionPresentation } from "@re
 import { slide } from "@remotion/transitions/slide";
 import { wipe } from "@remotion/transitions/wipe";
 import { fade } from "@remotion/transitions/fade";
-import { flashZoom, iris } from "./transitions";
+import { flashZoom } from "./transitions";
 import { EscenaFrase } from "./EscenaFrase";
 import { Cierre } from "./Cierre";
 import { BODY, NARANJA } from "./fonts";
@@ -24,7 +24,11 @@ export const ESC_FORDKA: E[] = [
   { clip: "motor", seg: 2.0, etapa: "PROCESO", ante: "MANOS A LA OBRA", frase: "Faros y luces LED", tam: 124, z: [1.0, 1.08] },
   { clip: "equipo", seg: 2.0, etapa: "PROCESO", ante: "TÚ LO COMPRAS…", frase: "Nosotros lo instalamos", tam: 112, z: [1.06, 1.0] },
   { clip: "puerta", seg: 2.0, etapa: "PROCESO", ante: "INSTALAMOS", frase: "Bombillos LED adentro y afuera", tam: 104, z: [1.0, 1.08] },
-  { clip: "forros", seg: 2.5, etapa: "PROCESO", ante: "INSTALAMOS", frase: "Forros de cuero sintético", tam: 112, z: [1.08, 1.0] },
+  { clip: "forros", seg: 2.0, etapa: "PROCESO", ante: "INSTALAMOS", frase: "Forros de cuero sintético", tam: 112, z: [1.08, 1.0] },
+  { clip: "desp-tablero", seg: 2.5, etapa: "DESPUÉS", ante: "ASÍ QUEDÓ", frase: "Cuero y pisos de bandeja", tam: 112, z: [1.0, 1.08] },
+  { clip: "desp-volante", seg: 2.0, etapa: "DESPUÉS", ante: "DESPUÉS", frase: "Forro de volante nuevo", tam: 116, z: [1.08, 1.0] },
+  { clip: "desp-trasero", seg: 2.0, etapa: "DESPUÉS", ante: "DESPUÉS", frase: "Asientos en cuero sintético", tam: 108, z: [1.0, 1.08] },
+  { clip: "desp-pisos", seg: 2.0, etapa: "DESPUÉS", ante: "DESPUÉS", frase: "Pisos tipo bandeja", tam: 124, z: [1.08, 1.0] },
 ];
 const CIERRE_SEG = 4.0;
 
@@ -54,7 +58,7 @@ export const FordKaComercial: React.FC = () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tr: TransitionPresentation<any>[] = [
     flashZoom(), slide({ direction: "from-right" }), slide({ direction: "from-left" }), wipe({ direction: "from-left" }),
-    slide({ direction: "from-right" }), slide({ direction: "from-left" }), slide({ direction: "from-right" }), iris(),
+    slide({ direction: "from-right" }), slide({ direction: "from-left" }), slide({ direction: "from-right" }), flashZoom(),
     slide({ direction: "from-left" }), slide({ direction: "from-right" }), slide({ direction: "from-left" }), slide({ direction: "from-right" }),
     slide({ direction: "from-left" }), slide({ direction: "from-right" }), fade(),
   ];
