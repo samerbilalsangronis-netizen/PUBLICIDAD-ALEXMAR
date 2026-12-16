@@ -9,6 +9,7 @@ import { EscenaFrase } from "./EscenaFrase";
 import { Cierre } from "./Cierre";
 import "./fonts";
 
+// La toma del equipo (IA, dron alejándose) se parte en equipo-a y equipo-b, unidas con fade.
 // Saludo de fin de año para el locutor. Los cortes siguen la nota de voz (45 s).
 const CORTES = [0, 4.5, 9.0, 13.0, 16.5, 20.5, 24.5, 28.0, 36.0, 40.0, 45.1];
 const T = 10;
@@ -26,8 +27,8 @@ const ESC: E[] = [
   { clip: "s4", ante: "A SUS HOGARES", frase: "Paz y esperanza", tam: 130, z: [1.0, 1.08] },
   { clip: "s5", ante: "QUE EL 2027 LLEGUE CON", frase: "Salud y prosperidad", tam: 112, z: [1.08, 1.0] },
   { clip: "s6", ante: "Y MUCHOS", frase: "Caminos por recorrer", tam: 108, z: [1.0, 1.08] },
-  { clip: "equipo", ante: "JUNTO A NUESTRO EQUIPO", frase: "¡Feliz Navidad!", tam: 140, z: [1.0, 1.04] },
-  { clip: "s8", ante: "SEDE PRINCIPAL TOVAR", frase: "Sucursal Pueblo Llano", tam: 104, z: [1.08, 1.0] },
+  { clip: "equipo-a", ante: "JUNTO A NUESTRO EQUIPO", frase: "¡Feliz Navidad!", tam: 140, z: [1.0, 1.0] },
+  { clip: "equipo-b", ante: "SEDE PRINCIPAL TOVAR", frase: "Sucursal Pueblo Llano", tam: 96, z: [1.0, 1.0] },
 ];
 
 // Nieve suave encima de todo el video.
