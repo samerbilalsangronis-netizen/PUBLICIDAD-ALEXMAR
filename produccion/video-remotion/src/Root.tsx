@@ -11,6 +11,7 @@ import { DURACION_SORPRESA, SorpresaComercial } from "./SorpresaComercial";
 import { DURACION_MERCANCIA, MercanciaComercial } from "./MercanciaComercial";
 import { DURACION_WA26, Wa26Comercial } from "./Wa26Comercial";
 import { DURACION_SONIDO, SonidoComercial } from "./SonidoComercial";
+import { DURACION_LOCUTOR, LocutorComercial } from "./LocutorComercial";
 import { ESC_H1, ESC_H2, ESC_H3, Historia1, Historia2, Historia3, duracionHistoria } from "./Dia2Historias";
 
 export const RemotionRoot: React.FC = () => {
@@ -23,6 +24,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="RutaAndesComercial" component={RutaAndesComercial} durationInFrames={DURACION_ANDES} fps={30} width={1080} height={1920} />
       <Composition id="HotSaleComercial" component={HotSaleComercial} durationInFrames={DURACION_HOTSALE} fps={30} width={1080} height={1920} />
       <Composition id="Dia2Comercial" component={Dia2Comercial} durationInFrames={DURACION_DIA2} fps={30} width={1080} height={1920} />
+      <Composition id="LocutorComercial" component={LocutorComercial} durationInFrames={DURACION_LOCUTOR} fps={30} width={1080} height={1920} />
       <Composition id="Dia2Historia1" component={Historia1} durationInFrames={duracionHistoria(ESC_H1)} fps={30} width={1080} height={1920} />
       <Composition id="Dia2Historia2" component={Historia2} durationInFrames={duracionHistoria(ESC_H2)} fps={30} width={1080} height={1920} />
       <Composition id="SorpresaComercial" component={SorpresaComercial} durationInFrames={DURACION_SORPRESA} fps={30} width={1080} height={1920} />
