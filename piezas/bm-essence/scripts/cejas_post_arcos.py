@@ -25,11 +25,11 @@ yb=logo_c(im,190,22)
 d=ImageDraw.Draw(im)
 d.text((W2//2,yb+50),'Diseño de',font=font('Playfair.ttf',64,700),fill=MARRON,anchor='mm')
 oro_texto(im,(W2//2,yb+150),'Cejas',font('GreatVibes.ttf',150),'mm')
-aw,ah=440,640; y0=yb+250
-arco(im,rec(A,575,640,560,ah/aw,1.15),70,y0,aw,ah)
-arco(im,rec(D,560,650,560,ah/aw),W2-70-aw,y0,aw,ah)
+aw,ah=480,820; y0=yb+250
+arco(im,rec(A,575,660,560,ah/aw,1.15),40,y0,aw,ah)
+arco(im,rec(D,560,680,560,ah/aw),W2-40-aw,y0,aw,ah)
 # etiquetas en cursiva sobre pastilla crema
-for x,t in [(70,'Antes'),(W2-70-aw,'Después')]:
+for x,t in [(40,'Antes'),(W2-40-aw,'Después')]:
     cx=x+aw//2; cy=y0+ah
     pastilla(im,(cx-120,cy-34,cx+120,cy+34),'',font('Playfair.ttf',30,700))
     ImageDraw.Draw(im).text((cx,cy-2),t,font=font('Playfair.ttf',40,700),fill=MARRON,anchor='mm')
@@ -39,6 +39,5 @@ hp=[]
 for k in range(0,361,6):
     t=math.radians(k); x=16*math.sin(t)**3; y=13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t); hp.append((cx+x*2.3,cy-y*2.3))
 d.ellipse((cx-52,cy-52,cx+52,cy+52),fill=CREMA_BG+(255,),outline=ORO_MED,width=4); d.polygon(hp,fill=ORO_MED)
-ImageDraw.Draw(im).text((W2//2,y0+ah+95),'Definidas, naturales y a la medida de tu rostro',font=font('Playfair.ttf',34,600),fill=MARRON,anchor='mm')
-pastilla(im,(170,H2-100,910,H2-30),'¡Agenda tu cita!  ·  0414-751 43 00',font('Playfair.ttf',34,700))
+ImageDraw.Draw(im).text((W2//2,y0+ah+80),'Definidas, naturales y a la medida de tu rostro',font=font('Playfair.ttf',34,600),fill=MARRON,anchor='mm')
 im.convert('RGB').save('/tmp/bm/cejas/bm-essence-post-arcos.jpg',quality=93)
