@@ -4,10 +4,10 @@ W2,H2=1080,1350
 A='e7e97c8e-image.png'; D='57ddc14d-image.png'
 def cargar(f): return ImageOps.exif_transpose(Image.open(U2+f)).convert('RGB')
 def rec(f,cx,cy,cw,ratio,luz=1.0):
-    i=cargar(f); ch=int(cw*ratio); i=i.crop((cx-cw//2,cy-ch//2,cx+cw//2,cy+ch//2)); i=ImageOps.autocontrast(i,cutoff=0.3)
+    i=cargar(f); ch=int(cw*ratio); i=i.crop((cx-cw//2,cy-ch//2,cx+cw//2,cy+ch//2))
     if luz!=1.0:
-        a=np.array(i).astype(np.float32)/255; i=Image.fromarray(((a**(1/luz))*255).astype('uint8')); i=ImageEnhance.Contrast(i).enhance(1.06)
-    return ImageEnhance.Color(i).enhance(1.05).filter(ImageFilter.UnsharpMask(2,60,2))
+        a=np.array(i).astype(np.float32)/255; i=Image.fromarray(((a**(1/luz))*255).astype('uint8')); pass
+    return i.filter(ImageFilter.UnsharpMask(1.5,30,3))
 def mascara_arco(w,h):
     m=Image.new('L',(w,h),0); d=ImageDraw.Draw(m); d.ellipse((0,0,w-1,w-1),fill=255); d.rectangle((0,w//2,w-1,h-1),fill=255); return m
 def arco(im,img,x,y,w,h):
