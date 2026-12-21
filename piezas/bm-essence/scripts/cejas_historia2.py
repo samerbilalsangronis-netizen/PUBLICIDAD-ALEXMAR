@@ -40,20 +40,19 @@ def circulo(img,c,r,ring=12):
     sh=Image.new('RGBA',im.size,(0,0,0,0)); ImageDraw.Draw(sh).ellipse((cx-r+8,cy-r+18,cx+r+8,cy+r+18),fill=(90,55,30,140)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(22)))
     o=oro_grad(s+2*ring,s+2*ring,False); m2=Image.new('L',o.size,0); ImageDraw.Draw(m2).ellipse((0,0,o.width-1,o.height-1),fill=255); o.putalpha(m2)
     im.alpha_composite(o,(cx-r-ring,cy-r-ring)); im.alpha_composite(t,(cx-r,cy-r))
-def cuad(f,cx,cy,r):
-    i=cargar(f); i=i.crop((cx-r,cy-r,cx+r,cy+r)); i=ImageOps.autocontrast(i,cutoff=0.3); return ImageEnhance.Color(i).enhance(1.05).filter(ImageFilter.UnsharpMask(2,50,2))
-circulo(cuad(A,560,640,330),(330,1020),245)
-circulo(cuad(D,560,650,330),(700,1110),300)
-# etiquetas pequeñas
+def cuad(f,cx,cy,r,luz=1.0):
+    i=cargar(f); i=i.crop((cx-r,cy-r,cx+r,cy+r)); i=ImageOps.autocontrast(i,cutoff=0.3)
+    if luz!=1.0:
+        a=np.array(i).astype(np.float32)/255; a=a**(1/luz); i=Image.fromarray((a*255).astype('uint8'))
+        i=ImageEnhance.Contrast(i).enhance(1.06)
+    return ImageEnhance.Color(i).enhance(1.05).filter(ImageFilter.UnsharpMask(2,60,2))
+circulo(cuad(D,560,650,330),(720,1290),270)
+circulo(cuad(A,575,610,320,1.15),(360,1000),270)
 fo=font('Playfair.ttf',30,700)
-pastilla(im,(230,1250,430,1300),'ANTES',fo)
-pastilla(im,(590,1405,810,1455),'DESPUÉS',fo)
-# gracias + cta
-oro_texto(im,(W2//2,1590),'gracias',font('GreatVibes.ttf',190),'mm')
-d=ImageDraw.Draw(im)
-hp=[]
-for k in range(0,361,6):
-    t=math.radians(k); x=16*math.sin(t)**3; y=13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t); hp.append((W2//2+x*1.6,1470-y*1.6))
-d.polygon(hp,fill=(214,150,150,255))
+pastilla(im,(110,1210,310,1262),'ANTES',fo)
+pastilla(im,(800,1502,1020,1554),'DESPUÉS',fo)
+d=ImageDraw.Draw(im); fm=font('Montserrat.ttf',30,700); t='DISEÑO DE CEJAS'
+x=W2//2-(d.textlength(t,font=fm)+8*len(t))//2
+for c in t: d.text((x,1652),c,font=fm,fill=MARRON); x+=d.textlength(c,font=fm)+8
 pastilla(im,(170,1720,910,1800),'¡Agenda tu cita!  ·  0414-751 43 00',font('Playfair.ttf',36,700))
 im.convert('RGB').save('/tmp/bm/cejas/bm-essence-historia-circulos.jpg',quality=93)
