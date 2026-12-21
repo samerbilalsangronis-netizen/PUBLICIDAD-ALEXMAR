@@ -41,11 +41,11 @@ def circulo(img,c,r,ring=12):
     o=oro_grad(s+2*ring,s+2*ring,False); m2=Image.new('L',o.size,0); ImageDraw.Draw(m2).ellipse((0,0,o.width-1,o.height-1),fill=255); o.putalpha(m2)
     im.alpha_composite(o,(cx-r-ring,cy-r-ring)); im.alpha_composite(t,(cx-r,cy-r))
 def cuad(f,cx,cy,r,luz=1.0):
-    i=cargar(f); i=i.crop((cx-r,cy-r,cx+r,cy+r)); i=ImageOps.autocontrast(i,cutoff=0.3)
+    i=cargar(f); i=i.crop((cx-r,cy-r,cx+r,cy+r))
     if luz!=1.0:
         a=np.array(i).astype(np.float32)/255; a=a**(1/luz); i=Image.fromarray((a*255).astype('uint8'))
-        i=ImageEnhance.Contrast(i).enhance(1.06)
-    return ImageEnhance.Color(i).enhance(1.05).filter(ImageFilter.UnsharpMask(2,60,2))
+        pass
+    return i.filter(ImageFilter.UnsharpMask(1.5,30,3))
 circulo(cuad(D,410,470,250),(720,1290),270)
 circulo(cuad(A,430,445,250,1.10),(360,1000),270)
 fo=font('Playfair.ttf',30,700)
