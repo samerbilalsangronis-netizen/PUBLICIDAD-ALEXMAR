@@ -1,7 +1,7 @@
 # Post antes/después con marcos en arco (paleta crema/dorado)
 exec(open('/tmp/bm/scripts/cejas_crema.py').read().split("# ---------- POST")[0])
 W2,H2=1080,1350
-A='82edf3d1-image.png'; D='4b21338c-image.png'
+A='82edf3d1-image.png'; D='../../../tmp/bm/cejas3-despues-oscura.png'
 def cargar(f): return ImageOps.exif_transpose(Image.open(U2+f)).convert('RGB')
 def rec(f,cx,cy,cw,ratio,luz=1.0):
     i=cargar(f); ch=int(cw*ratio); i=i.crop((cx-cw//2,cy-ch//2,cx+cw//2,cy+ch//2))
