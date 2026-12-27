@@ -1,7 +1,7 @@
 # Historia estilo "círculos" (antes/después) con paleta crema/dorado
 exec(open('/tmp/bm/scripts/cejas_crema.py').read().split("# ---------- POST")[0])
 W2,H2=1080,1920
-A='e7e97c8e-image.png'; D='57ddc14d-image.png'
+A='e7e97c8e-image.png'; D='../../../tmp/bm/cejas2-despues-ajustada.png'
 def cargar(f): return ImageOps.exif_transpose(Image.open(U2+f)).convert('RGB')
 # fondo: foto del después en B/N cálido, desenfocada y lavada en crema
 bg=cargar(D); w,h=bg.size; ch=int(w*H2/W2)
