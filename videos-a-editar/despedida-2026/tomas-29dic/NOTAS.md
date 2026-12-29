@@ -1,0 +1,5 @@
+Tomas nuevas 29 dic (todas 360x640, comprimidas por WhatsApp):
+1 Brayan en un carro (asiento), saluda/pulgar · 2 Jonder en batea de pickup (lona) · 3 Ery (camisa roja) instalando pantalla, pulgar
+4 Arturo en carro negro · 5 Daniel con la moto azul en la tienda · 6 papá en el mostrador (de 0 a ~7 s, luego la cámara se va al piso)
+7 papá (ALEXMAR) y Oscar en el mostrador, pulgar
+Crudos anteriores (candidatas): 1 Ery, 2 Arturo, 3 y 4 Jonder, 9 Arturo, 11-12 papá; 6-7 desconocido; 8 y 10 nadie.
